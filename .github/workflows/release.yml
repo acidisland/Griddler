@@ -1,0 +1,30 @@
+name: Release (draft)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, e.g. 1.0.1
+        required: true
+      dry_run:
+        description: Build only (zip + skin previews as run artifacts), no draft release
+        type: boolean
+        default: false
+
+jobs:
+  vst:
+    uses: saustin2010/mpc-vst-plugins/.github/workflows/vst-release.yml@e3a0af4e8cb7eacd4bfcc2fbcbcde834aef50fa4
+    permissions:
+      contents: write
+    with:
+      tag: v${{ inputs.version }}
+      version: ${{ inputs.version }}
+      tools_repo: saustin2010/mpc-vst-plugins
+      tools_ref: e3a0af4e8cb7eacd4bfcc2fbcbcde834aef50fa4
+      vst_dir: .
+      build: bash "$MPC_VST/tools/build_port.sh" vst.json
+      host_test: '"$MPC_VST/tools/test_port.sh" vst.json'
+      plugin_id: griddler
+      license: GPL-3.0-only
+      about: "Griddler: a five-voice topographic drum sequencer with LFOs, from Émilie Gillet's open-source Grids."
+      dry_run: ${{ inputs.dry_run }}
