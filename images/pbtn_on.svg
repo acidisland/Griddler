@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-<defs><radialGradient id="p" cx="42%" cy="34%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".6" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".30"/></radialGradient>
+<defs><radialGradient id="p" cx="42%" cy="34%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".6" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></radialGradient>
 <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="#9aa3a6" stop-opacity=".5"/><stop offset="1" stop-color="#4b5256" stop-opacity=".9"/></linearGradient></defs>
 <circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#r)" stroke-width="3"/>
 <circle cx="32" cy="32" r="27" fill="url(#p)"/>
-<circle cx="32" cy="32" r="27" fill="#000" opacity=".16"/><ellipse cx="25" cy="20" rx="11" ry="6" fill="#fff" opacity=".4" transform="rotate(-28 25 20)"/></svg>
+<circle cx="32" cy="32" r="27" fill="#000" opacity=".12"/><ellipse cx="25" cy="20" rx="11" ry="6" fill="#fff" opacity=".1" transform="rotate(-28 25 20)"/></svg>
