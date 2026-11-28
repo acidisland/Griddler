@@ -1,0 +1,68 @@
+{
+  "name": "[SEQ] Griddler",
+  "vendor": "Acid Island",
+  "uid": "AIgd",
+  "so": "griddler.so",
+  "category": "Sequencer",
+  "build": {
+    "sources": [
+      "src/griddler_fx.c",
+      "mpc/schwung_midi_fx.c"
+    ],
+    "cflags": [
+      "-Impc",
+      "-Impc/host",
+      "-Isrc"
+    ],
+    "libs": [
+      "-lm",
+      "-ldl"
+    ]
+  },
+  "params": "params.json",
+  "layout": "layout.conf",
+  "art": "html",
+  "defines": {
+    "QLINK_TRAVEL": 1,
+    "SET_IF_CHANGED": 1,
+    "HAS_DISPLAY_REV": 1,
+    "DISPLAY_REV_NO_UPDATE": 1
+  },
+  "live": [
+    "mod_map_x",
+    "mod_map_y",
+    "mod_chaos",
+    "mod_bd_fill",
+    "mod_sd_fill",
+    "mod_hh_fill",
+    "mod_oh_fill",
+    "mod_prob_bd",
+    "mod_prob_sd",
+    "mod_prob_hh",
+    "mod_prob_oh",
+    "mod_vel_bd",
+    "mod_vel_sd",
+    "mod_vel_hh",
+    "mod_vel_oh",
+    "mod_gate_bd",
+    "mod_gate_sd",
+    "mod_gate_hh",
+    "mod_gate_oh",
+    "mod_len_bd",
+    "mod_len_sd",
+    "mod_len_hh",
+    "mod_len_oh",
+    "mod_rot_bd",
+    "mod_rot_sd",
+    "mod_rot_hh",
+    "mod_rot_oh",
+    "lon_bd",
+    "lon_sd",
+    "lon_hh",
+    "lon_oh",
+    "lso_bd",
+    "lso_sd",
+    "lso_hh",
+    "lso_oh"
+  ]
+}
