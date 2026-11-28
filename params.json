@@ -5,7 +5,7 @@
    "key": "mode",
    "name": "MODE",
    "options": [
-    "DRUMS",
+    "CLASSIC",
     "EUCLIDEAN"
    ],
    "default": 0
@@ -111,12 +111,11 @@
    "key": "swing",
    "name": "SWING",
    "options": [
-    "OFF",
     "LIGHT",
     "MEDIUM",
     "HEAVY"
    ],
-   "default": 0
+   "default": 2
   },
   {
    "key": "bd_note",
@@ -802,23 +801,23 @@
    "key": "mod_map_x",
    "name": "~MAP X",
    "min": 0,
-   "max": 71,
-   "default": 36,
+   "max": 119,
+   "default": 60,
    "display": "int"
   },
   {
    "key": "mod_map_y",
    "name": "~MAP Y",
    "min": 0,
-   "max": 71,
-   "default": 36,
+   "max": 119,
+   "default": 60,
    "display": "int"
   },
   {
    "key": "mod_chaos",
    "name": "~CHAOS",
    "min": 0,
-   "max": 71,
+   "max": 119,
    "default": 0,
    "display": "int"
   },
@@ -826,31 +825,31 @@
    "key": "mod_bd_fill",
    "name": "~BD FILL",
    "min": 0,
-   "max": 71,
-   "default": 36,
+   "max": 119,
+   "default": 60,
    "display": "int"
   },
   {
    "key": "mod_sd_fill",
    "name": "~SD FILL",
    "min": 0,
-   "max": 71,
-   "default": 36,
+   "max": 119,
+   "default": 60,
    "display": "int"
   },
   {
    "key": "mod_hh_fill",
    "name": "~HH FILL",
    "min": 0,
-   "max": 71,
-   "default": 36,
+   "max": 119,
+   "default": 60,
    "display": "int"
   },
   {
    "key": "mod_oh_fill",
    "name": "~OH FILL",
    "min": 0,
-   "max": 71,
+   "max": 119,
    "default": 0,
    "display": "int"
   },
@@ -858,71 +857,71 @@
    "key": "mod_prob_bd",
    "name": "~BD PROB",
    "min": 0,
-   "max": 71,
-   "default": 71,
+   "max": 119,
+   "default": 119,
    "display": "int"
   },
   {
    "key": "mod_prob_sd",
    "name": "~SD PROB",
    "min": 0,
-   "max": 71,
-   "default": 71,
+   "max": 119,
+   "default": 119,
    "display": "int"
   },
   {
    "key": "mod_prob_hh",
    "name": "~HH PROB",
    "min": 0,
-   "max": 71,
-   "default": 71,
+   "max": 119,
+   "default": 119,
    "display": "int"
   },
   {
    "key": "mod_prob_oh",
    "name": "~OH PROB",
    "min": 0,
-   "max": 71,
-   "default": 71,
+   "max": 119,
+   "default": 119,
    "display": "int"
   },
   {
    "key": "mod_vel_bd",
    "name": "~BD VEL",
    "min": 0,
-   "max": 71,
-   "default": 71,
+   "max": 119,
+   "default": 119,
    "display": "int"
   },
   {
    "key": "mod_vel_sd",
    "name": "~SD VEL",
    "min": 0,
-   "max": 71,
-   "default": 71,
+   "max": 119,
+   "default": 119,
    "display": "int"
   },
   {
    "key": "mod_vel_hh",
    "name": "~HH VEL",
    "min": 0,
-   "max": 71,
-   "default": 71,
+   "max": 119,
+   "default": 119,
    "display": "int"
   },
   {
    "key": "mod_vel_oh",
    "name": "~OH VEL",
    "min": 0,
-   "max": 71,
-   "default": 71,
+   "max": 119,
+   "default": 119,
    "display": "int"
   },
   {
    "key": "mod_gate_bd",
    "name": "~BD GATE",
    "min": 0,
-   "max": 71,
+   "max": 119,
    "default": 0,
    "display": "int"
   },
@@ -930,7 +929,7 @@
    "key": "mod_gate_sd",
    "name": "~SD GATE",
    "min": 0,
-   "max": 71,
+   "max": 119,
    "default": 0,
    "display": "int"
   },
@@ -938,7 +937,7 @@
    "key": "mod_gate_hh",
    "name": "~HH GATE",
    "min": 0,
-   "max": 71,
+   "max": 119,
    "default": 0,
    "display": "int"
   },
@@ -946,7 +945,7 @@
    "key": "mod_gate_oh",
    "name": "~OH GATE",
    "min": 0,
-   "max": 71,
+   "max": 119,
    "default": 0,
    "display": "int"
   },
@@ -954,39 +953,39 @@
    "key": "mod_len_bd",
    "name": "~BD LEN",
    "min": 0,
-   "max": 71,
-   "default": 34,
+   "max": 119,
+   "default": 58,
    "display": "int"
   },
   {
    "key": "mod_len_sd",
    "name": "~SD LEN",
    "min": 0,
-   "max": 71,
-   "default": 34,
+   "max": 119,
+   "default": 58,
    "display": "int"
   },
   {
    "key": "mod_len_hh",
    "name": "~HH LEN",
    "min": 0,
-   "max": 71,
-   "default": 34,
+   "max": 119,
+   "default": 58,
    "display": "int"
   },
   {
    "key": "mod_len_oh",
    "name": "~OH LEN",
    "min": 0,
-   "max": 71,
-   "default": 34,
+   "max": 119,
+   "default": 58,
    "display": "int"
   },
   {
    "key": "mod_rot_bd",
    "name": "~BD ROT",
    "min": 0,
-   "max": 71,
+   "max": 119,
    "default": 0,
    "display": "int"
   },
@@ -994,7 +993,7 @@
    "key": "mod_rot_sd",
    "name": "~SD ROT",
    "min": 0,
-   "max": 71,
+   "max": 119,
    "default": 0,
    "display": "int"
   },
@@ -1002,7 +1001,7 @@
    "key": "mod_rot_hh",
    "name": "~HH ROT",
    "min": 0,
-   "max": 71,
+   "max": 119,
    "default": 0,
    "display": "int"
   },
@@ -1010,7 +1009,7 @@
    "key": "mod_rot_oh",
    "name": "~OH ROT",
    "min": 0,
-   "max": 71,
+   "max": 119,
    "default": 0,
    "display": "int"
   },

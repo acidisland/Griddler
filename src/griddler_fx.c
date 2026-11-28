@@ -4,7 +4,7 @@
  * Based on Grids by Emilie Gillet (grids/pattern_generator.cc, Copyright 2011-2012, GPL-3.0-or-later): the same drum
  * maps, map interpolation, chaos perturbation, Euclidean mode and accent rule, with per-instance state. Extended for
  * Griddler (this file is GPL-3.0-or-later too, see ../LICENSE):
- *   - four voices: BD, SD, HH and OH. In DRUMS mode OH is read from the HH map part at a step offset (SRC_OFS), so it
+ *   - four voices: BD, SD, HH and OH. In CLASSIC mode OH is read from the HH map part at a step offset (SRC_OFS), so it
  *     follows the groove instead of repeating it; in EUCLIDEAN mode it has its own length. A FILL of 0 keeps a voice
  *     silent (OH starts at 0, so a fresh Griddler plays like Drum Map).
  *   - per voice: on, solo (soloing a voice turns it on; turning it off clears its solo), probability, velocity %, gate length,
@@ -72,7 +72,7 @@ enum { L_WAVE, L_SYNC, L_RATE, L_DIV, L_DEPTH, L_DEST };
 static const float k_div_q[16] = {32, 16, 8, 4, 2, 1, 0.5f, 0.25f,
                                   4.f / 3, 2.f / 3, 1.f / 3, 1.f / 6, 3, 1.5f, 0.75f, 0.375f};
 
-static const int k_swing_pct[4] = {0, 33, 67, 100};   /* the old OFF/LIGHT/MEDIUM/HEAVY as percentages */
+static const int k_swing_pct[3] = {33, 67, 100};   /* LIGHT/MEDIUM/HEAVY: the most swing the AMOUNT knob can reach; knob at 0 is always straight */
 
 typedef struct { double due; int note, on, vel, voice; } pending_t;   /* a note event due at sample time `due` */
 
@@ -93,7 +93,7 @@ typedef struct {
   int mir_t;                /* samples until the live-value mirrors are next refreshed */
 } grid_t;
 
-#define MIRROR_HZ 30
+#define MIRROR_HZ 60
 static float rate_hz(int r) { return (1.f / 60.f) * powf(60000.f, r / 255.f); }   /* 1 cycle/min .. 1 kHz */
 
 /* ---- number windows: displayed knobs have digit-frame mirrors the screen draws as 7-segment digits (frames 0-9 digit,
@@ -279,7 +279,8 @@ static void evaluate(grid_t *g) {
   }
   /* timing, in samples: swing delays the second sixteenth of each eighth, push delays a voice (both up to 1/2 of a 16th) */
   double tick_len = 44100.0 * 60.0 / (host_bpm() * 24.0), sixteenth = tick_len * 6.0;
-  int pct = e[P_SWING_AMT] > k_swing_pct[e[P_SWING]] ? e[P_SWING_AMT] : k_swing_pct[e[P_SWING]];
+  int sw = e[P_SWING] < 0 ? 0 : e[P_SWING] > 2 ? 2 : e[P_SWING];
+  int pct = e[P_SWING_AMT] * k_swing_pct[sw] / 100;
   double swing = ((g->step >> 1) & 1) ? pct / 100.0 * 0.5 * sixteenth : 0.0;
   for (int i = 0; i < NV; ++i) {
     if (!(hits & (1 << i))) continue;

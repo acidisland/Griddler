@@ -505,11 +505,15 @@ def key_svgs():
     """Two-state keys for the choices with few options: a matte aluminium plate when off; when on, black soft-touch rubber (like the
     knobs) with a green LED bar lit along its top edge. The legend is drawn by MPC: dark on the plate, white on the rubber."""
     for on in (False, True):
-        if on:
-            body = ('<rect x="1.5" y="1.5" width="117" height="57" rx="7" fill="url(#f)" stroke="#000" stroke-width="1.4"/>'
-                    '<rect x="14" y="7" width="92" height="4" rx="2" fill="#92f448" opacity=".6" filter="url(#g)"/><rect x="14" y="7" width="92" height="4" rx="2" fill="#bfff8c"/>'
-                    '<rect x="4" y="4" width="112" height="52" rx="5" fill="none" stroke="#fff" stroke-opacity=".08"/>')
-            grad = ("#34383a", "#141617")
+        if on:                                   # pressed into the panel: darker, shadow falling from the top and left edges, lit lip at the bottom
+            body = ('<rect x="1.5" y="3" width="117" height="55" rx="7" fill="url(#f)" stroke="#565e62" stroke-width="1.4"/>'
+                    '<clipPath id="c"><rect x="1.5" y="3" width="117" height="55" rx="7"/></clipPath><g clip-path="url(#c)">'
+                    '<rect x="-6" y="-2" width="132" height="14" fill="#000" opacity=".30" filter="url(#g2)"/>'
+                    '<rect x="-6" y="0" width="12" height="70" fill="#000" opacity=".16" filter="url(#g2)"/>'
+                    '<rect x="114" y="0" width="12" height="70" fill="#000" opacity=".07" filter="url(#g2)"/></g>'
+                    '<rect x="14" y="9" width="92" height="4" rx="2" fill="#92f448" opacity=".4" filter="url(#g)"/><rect x="14" y="9" width="92" height="4" rx="2" fill="#a2f166"/>'
+                    '<rect x="5" y="55" width="110" height="1.6" rx=".8" fill="#fff" opacity=".6"/>')
+            grad = ("#959da1", "#bcc2c5")
         else:
             body = ('<rect x="2" y="3.5" width="116" height="55" rx="7" fill="#000" opacity=".2"/>'
                     '<rect x="1.5" y="1.5" width="117" height="55" rx="7" fill="url(#f)" stroke="#5b6266" stroke-width="1.2"/>'
@@ -517,7 +521,7 @@ def key_svgs():
                     '<rect x="14" y="7" width="92" height="4" rx="2" fill="#2a3034" opacity=".35"/>')
             grad = ("#dfe2e4", "#b6bbbe")
         out("images/key_%s.svg" % ("on" if on else "off"), '''<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60" viewBox="0 0 120 60">
-<defs><filter id="g" x="-.2" y="-1" width="1.4" height="3.5"><feGaussianBlur stdDeviation="2.5"/></filter>
+<defs><filter id="g" x="-.2" y="-1" width="1.4" height="3.5"><feGaussianBlur stdDeviation="2.5"/></filter><filter id="g2" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2"/></filter>
 <linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>%s</svg>''' % (grad[0], grad[1], body))
 
 def field_svgs(sizes):
@@ -600,7 +604,7 @@ theme_knob_ring=2e2e2e
 theme_knob_dot=f5f5f2
 theme_lcd=1c2326
 theme_seg_active=0aa0b6
-theme_seg_active_tx=ffffff
+theme_seg_active_tx=1d2124
 theme_seg_inactive=b4b9bb
 theme_box=c8cbcd
 art_css=griddler.css
@@ -720,12 +724,12 @@ def build_pages():
             p.knob(XS[0], cy, R_BIG, "DEPTH", pre + "depth", bw=130)
             p.popup(XS[1], fy, 170, 40, pre + "wave", "WAVE", [("WAVE", 6, "grey")], cw=170)
             p.label(XS[2], fy - 37, "CLOCK", "pink"); p.raw('enum_v cx=%d cy=%d label="" key=%ssync sw=100 sh=36 img=images/key_off.svg img_on=images/key_on.svg' % (XS[2], fy + 18, pre))
-            p.knob(XS[3], cy, R_BIG, "RATE Hz", pre + "rate", bw=130)
+            p.knob(XS[3], cy, R_BIG, "Hz", pre + "rate", bw=130)
             p.popup(XS[4], fy, 180, 40, pre + "div", "SYNC DIVISION", div_groups, cw=180)
             p.popup(XS[5], fy, 210, 40, pre + "dest", "TARGET", dest_groups, cw=118, kind="turq")
             for a, b in zip(range(5), range(1, 6)):   # one dotted link per gap, centred in it with equal padding
                 mid = (XS[a] + HW[a] + XS[b] - HW[b]) / 2; p.dots(int(mid - 19.2), fy, int(mid + 19.2 + 0.5), fy)
-            cols += [[pre + "depth", pre + "rate", pre + "wave", pre + "sync"], [pre + "div", pre + "dest"]]
+            cols += [[pre + "depth", pre + "wave", pre + "rate", pre + "div"], [pre + "sync", pre + "dest"]]
         p.qlinks(cols, p.bank)
     p.bank = None; P.append(p)
     p = Page("SETUP")
@@ -733,7 +737,7 @@ def build_pages():
     for cx, v in zip(row_xs(10, 800, NS), VOICES): p.knob(cx, CY1, R_BIG, v, L(v) + "_note", bw=130)
     p.frame(820, Y1, 450, H1, "MIDI")
     p.knob(930, CY1, R_BIG, "CHANNEL", "channel", bw=130)
-    p.label(1110, 183, "RESOLUTION", "grey"); p.raw('enum_h cx=1110 cy=224 label="-" key=resolution sw=90 sh=40')
+    p.label(1110, 183, "RESOLUTION", "grey"); p.raw('enum_h cx=1110 cy=224 label="" key=resolution sw=90 sh=40 img=images/key_off.svg img_on=images/key_on.svg')
     p.frame(10, Y2, 620, H2, "SETUP"); p.art("images/setup.svg", 10, Y2, 620, H2)
     p.frame(640, Y2, 630, H2, "THANK YOU"); p.art("images/about.svg", 640, Y2, 630, H2)
     p.qlinks([[L(v) + "_note" for v in VOICES], ["channel", "resolution"]])

@@ -15,7 +15,7 @@ DEST_GROUPS = [("MAP", [("map_x", "MAP X"), ("map_y", "MAP Y"), ("chaos", "CHAOS
                ("ROTATE", [("rot_" + v.lower(), v + " ROT") for v in VOICES])]
 DESTS = ["OFF"] + [n for _, items in DEST_GROUPS for _, n in items]
 DEST_KEYS = [k for _, items in DEST_GROUPS for k, _ in items]
-RING_FRAMES = 72          # live-value line positions (mod_ mirrors run 0..RING_FRAMES-1)
+RING_FRAMES = 120         # live-value line positions (mod_ mirrors run 0..RING_FRAMES-1)
 LIGHT_FRAMES = 7          # lon_/lso_: 0 off, 1-3 green (3 = hit), 4-6 red pulse
 
 PARAMS = []   # (key, NAME, min, max, default, options)
@@ -23,12 +23,12 @@ def num(key, name, lo, hi, df): PARAMS.append((key, name, lo, hi, df, None))
 def opt(key, name, options, df=0): PARAMS.append((key, name, 0, len(options) - 1, df, options))
 L = lambda v: v.lower()
 
-opt("mode", "MODE", ["DRUMS", "EUCLIDEAN"])
+opt("mode", "MODE", ["CLASSIC", "EUCLIDEAN"])
 num("map_x", "MAP X", 0, 255, 128); num("map_y", "MAP Y", 0, 255, 128); num("chaos", "CHAOS", 0, 255, 0)
 for v in VOICES: num(L(v) + "_fill", v + " FILL", 0, 255, 128 if v in ("BD", "SD", "HH") else 0)
 for v in VOICES: num("len_" + L(v), v + " LEN", 1, 32, 16)
 opt("resolution", "RESOLUTION", ["1/16", "1/32"])
-opt("swing", "SWING", ["OFF", "LIGHT", "MEDIUM", "HEAVY"])
+opt("swing", "SWING", ["LIGHT", "MEDIUM", "HEAVY"], 2)
 for v, n in zip(VOICES, (36, 38, 42, 46)): num(L(v) + "_note", v + " NOTE", 0, 127, n)
 num("accent_vel", "ACCENT VEL", 1, 127, 127); num("normal_vel", "NORMAL VEL", 1, 127, 90); num("channel", "CHANNEL", 1, 16, 1)
 num("swing_amt", "SWING AMT", 0, 100, 0)
