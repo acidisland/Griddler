@@ -6,6 +6,8 @@ Griddler is built on Émilie Gillet's open-source **Grids** (Mutable Instruments
 
 It makes no sound. Press play and it sends notes out of its own MIDI port to a drum program, locked to MPC's tempo and bar.
 
+![Griddler VOICES page](docs/img/griddler.png)
+
 ## What it adds to Drum Map
 
 - **Four voices**: BD, SD, HH, OH. In DRUMS mode OH reads the HH map half a pattern later; in EUCLIDEAN mode each has its own length. A FILL of 0 keeps a voice silent (OH starts at 0). On the VOICES page each voice has ON and SOLO (soloing a voice turns it on; turning it off clears its solo). Each button has a light that pulses green with the voice's hits; while any voice is soloed the other ON voices pulse red.
@@ -13,7 +15,7 @@ It makes no sound. Press play and it sends notes out of its own MIDI port to a d
 - **Swing**: continuous SWING AMT 0-100 % plus the old OFF/LIGHT/MEDIUM/HEAVY menu (the larger wins). Swing and push are timed in samples.
 - **Four LFOs** (LFO tab, two sub-pages: press the key again): WAVE (SIN TRI UP DOWN SQR RND), CLOCK (FREE or SYNC). A RATE knob (FREE, 1 cycle per minute to 1 kHz, 4-digit window) and a SYNC DIVISION menu (grouped: bars, straight, triplet, dotted) are both always shown; CLOCK says which one counts. DEPTH, and one TARGET menu that lists every destination in headed columns: MAP X/Y, CHAOS, then FILL, PROBABILITY, VELOCITY, GATE, LENGTH and ROTATE for each voice. Full depth sweeps the target's whole range. The knob itself never moves; its live-value line does.
 - **Tabs**: MAP, VOICES, RHYTHM, LFO (2 sub-pages), SETUP (note numbers, channel, resolution, setup steps, thank-you).
-- **Look** (after the Grids panel): matte brushed-aluminium surface; black knobs with a thick ridged rubber grip, a smaller coloured cap and a pointer in the cap's colour running out to the grip's edge (white = position, mapping and push; turquoise = amount; pink = time); soft-rectangle labels (grey with panel-coloured text, turquoise, pink); dotted lines; a dot-matrix band on top and a plain rule at the bottom; green LEDs; 7-segment number windows; dropdown menus (white text, collapsed value in LED green, scroll with the data wheel) for MODE, SWING (beside SWING AMT), WAVE, CLOCK, SYNC DIVISION, TARGET. Titillium Web type (MPC's own live-text font). Red only for the solo pulse. No Mutable logo, name or artwork.
+- **Look** (after the Grids panel): matte brushed-aluminium surface; black knobs with a thick ridged rubber grip, a smaller coloured cap and a pointer in the cap's colour running out to the grip's edge (white = position, mapping and push; turquoise = amount; pink = time); soft-rectangle labels (grey with panel-coloured text, turquoise, pink); dotted lines; a flat chevron-and-diamond band along the top (after the strip on the Elements panel) and a plain rule at the bottom, a different mandala behind the FILL and PROBABILITY knobs for each voice; green LEDs; 7-segment number windows; dropdown menus (white text, collapsed value in LED green, scroll with the data wheel) for MODE, SWING (beside SWING AMT), WAVE, CLOCK, SYNC DIVISION, TARGET. Titillium Web type (MPC's own live-text font). Red only for the solo pulse. No Mutable logo, name or artwork.
 
 ## Efficiency (MPC One)
 
@@ -62,3 +64,13 @@ bash "$MPC_VST/tools/build_port.sh" vst.json
 bash "$MPC_VST/tools/test_port.sh" vst.json
 ```
 The skin step has been run with the real tools (`gen_vst.py` with the browser renderer, then `studio.py preview`): no warnings. **Not yet done**: the ARM build of the plugin itself (`build_port.sh` needs Docker), the wrapper's host test (`test_port.sh`) and any check on a device.
+
+## Credits
+
+- Engine: Émilie Gillet's **Grids** (Mutable Instruments), GPL-3.0.
+- Panel look is inspired by the Mutable Instruments Elements panel (graphic design by Hannes Pasqualini). The patterns here are drawn from scratch; this plugin is not made or endorsed by Mutable Instruments.
+- Built with the MPC plugin tools from [saustin2010/mpc-vst-plugins](https://github.com/saustin2010/mpc-vst-plugins) (fork of sd88me's).
+
+## Catalog
+
+`docs/catalog-griddler.json` is the entry to submit to the MPC OS plugin catalog (`catalog/plugins/griddler.json`).
