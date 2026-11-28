@@ -67,14 +67,6 @@
    "display": "int"
   },
   {
-   "key": "cp_fill",
-   "name": "CP FILL",
-   "min": 0,
-   "max": 255,
-   "default": 0,
-   "display": "int"
-  },
-  {
    "key": "len_bd",
    "name": "BD LEN",
    "min": 1,
@@ -101,14 +93,6 @@
   {
    "key": "len_oh",
    "name": "OH LEN",
-   "min": 1,
-   "max": 32,
-   "default": 16,
-   "display": "int"
-  },
-  {
-   "key": "len_cp",
-   "name": "CP LEN",
    "min": 1,
    "max": 32,
    "default": 16,
@@ -164,14 +148,6 @@
    "min": 0,
    "max": 127,
    "default": 46,
-   "display": "int"
-  },
-  {
-   "key": "cp_note",
-   "name": "CP NOTE",
-   "min": 0,
-   "max": 127,
-   "default": 39,
    "display": "int"
   },
   {
@@ -239,16 +215,8 @@
    "display": "int"
   },
   {
-   "key": "rot_cp",
-   "name": "CP ROT",
-   "min": 0,
-   "max": 31,
-   "default": 0,
-   "display": "int"
-  },
-  {
    "key": "on_bd",
-   "name": "BD ON",
+   "name": "ON",
    "options": [
     "OFF",
     "ON"
@@ -257,7 +225,7 @@
   },
   {
    "key": "on_sd",
-   "name": "SD ON",
+   "name": "ON",
    "options": [
     "OFF",
     "ON"
@@ -266,7 +234,7 @@
   },
   {
    "key": "on_hh",
-   "name": "HH ON",
+   "name": "ON",
    "options": [
     "OFF",
     "ON"
@@ -275,16 +243,7 @@
   },
   {
    "key": "on_oh",
-   "name": "OH ON",
-   "options": [
-    "OFF",
-    "ON"
-   ],
-   "default": 1
-  },
-  {
-   "key": "on_cp",
-   "name": "CP ON",
+   "name": "ON",
    "options": [
     "OFF",
     "ON"
@@ -293,7 +252,7 @@
   },
   {
    "key": "solo_bd",
-   "name": "BD SOLO",
+   "name": "SOLO",
    "options": [
     "OFF",
     "SOLO"
@@ -302,7 +261,7 @@
   },
   {
    "key": "solo_sd",
-   "name": "SD SOLO",
+   "name": "SOLO",
    "options": [
     "OFF",
     "SOLO"
@@ -311,7 +270,7 @@
   },
   {
    "key": "solo_hh",
-   "name": "HH SOLO",
+   "name": "SOLO",
    "options": [
     "OFF",
     "SOLO"
@@ -320,16 +279,7 @@
   },
   {
    "key": "solo_oh",
-   "name": "OH SOLO",
-   "options": [
-    "OFF",
-    "SOLO"
-   ],
-   "default": 0
-  },
-  {
-   "key": "solo_cp",
-   "name": "CP SOLO",
+   "name": "SOLO",
    "options": [
     "OFF",
     "SOLO"
@@ -369,14 +319,6 @@
    "display": "int"
   },
   {
-   "key": "prob_cp",
-   "name": "CP PROB",
-   "min": 0,
-   "max": 100,
-   "default": 100,
-   "display": "int"
-  },
-  {
    "key": "vel_bd",
    "name": "BD VEL",
    "min": 1,
@@ -403,14 +345,6 @@
   {
    "key": "vel_oh",
    "name": "OH VEL",
-   "min": 1,
-   "max": 100,
-   "default": 100,
-   "display": "int"
-  },
-  {
-   "key": "vel_cp",
-   "name": "CP VEL",
    "min": 1,
    "max": 100,
    "default": 100,
@@ -449,14 +383,6 @@
    "display": "int"
   },
   {
-   "key": "gate_cp",
-   "name": "CP GATE",
-   "min": 1,
-   "max": 24,
-   "default": 1,
-   "display": "int"
-  },
-  {
    "key": "push_bd",
    "name": "BD PUSH",
    "min": 0,
@@ -483,14 +409,6 @@
   {
    "key": "push_oh",
    "name": "OH PUSH",
-   "min": 0,
-   "max": 16,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "push_cp",
-   "name": "CP PUSH",
    "min": 0,
    "max": 16,
    "default": 0,
@@ -558,97 +476,37 @@
    "display": "int"
   },
   {
-   "key": "lfo1_grp",
+   "key": "lfo1_dest",
    "name": "LFO1 TARGET",
    "options": [
     "OFF",
-    "MAP",
-    "FILL",
-    "LENGTH",
-    "ROTATE",
-    "PROBABILITY",
-    "VELOCITY",
-    "FEEL"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo1_i_map",
-   "name": "LFO1 ITEM MAP",
-   "options": [
     "MAP X",
     "MAP Y",
-    "CHAOS"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo1_i_fill",
-   "name": "LFO1 ITEM FILL",
-   "options": [
+    "CHAOS",
     "BD FILL",
     "SD FILL",
     "HH FILL",
     "OH FILL",
-    "CP FILL"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo1_i_len",
-   "name": "LFO1 ITEM LEN",
-   "options": [
-    "BD LENGTH",
-    "SD LENGTH",
-    "HH LENGTH",
-    "OH LENGTH",
-    "CP LENGTH"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo1_i_rot",
-   "name": "LFO1 ITEM ROT",
-   "options": [
-    "BD ROTATE",
-    "SD ROTATE",
-    "HH ROTATE",
-    "OH ROTATE",
-    "CP ROTATE"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo1_i_prob",
-   "name": "LFO1 ITEM PROB",
-   "options": [
     "BD PROB",
     "SD PROB",
     "HH PROB",
     "OH PROB",
-    "CP PROB"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo1_i_vel",
-   "name": "LFO1 ITEM VEL",
-   "options": [
-    "ACCENT",
-    "NORMAL"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo1_i_feel",
-   "name": "LFO1 ITEM FEEL",
-   "options": [
-    "SWING AMOUNT",
-    "BD PUSH",
-    "SD PUSH",
-    "HH PUSH",
-    "OH PUSH",
-    "CP PUSH"
+    "BD VEL",
+    "SD VEL",
+    "HH VEL",
+    "OH VEL",
+    "BD GATE",
+    "SD GATE",
+    "HH GATE",
+    "OH GATE",
+    "BD LEN",
+    "SD LEN",
+    "HH LEN",
+    "OH LEN",
+    "BD ROT",
+    "SD ROT",
+    "HH ROT",
+    "OH ROT"
    ],
    "default": 0
   },
@@ -714,97 +572,37 @@
    "display": "int"
   },
   {
-   "key": "lfo2_grp",
+   "key": "lfo2_dest",
    "name": "LFO2 TARGET",
    "options": [
     "OFF",
-    "MAP",
-    "FILL",
-    "LENGTH",
-    "ROTATE",
-    "PROBABILITY",
-    "VELOCITY",
-    "FEEL"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo2_i_map",
-   "name": "LFO2 ITEM MAP",
-   "options": [
     "MAP X",
     "MAP Y",
-    "CHAOS"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo2_i_fill",
-   "name": "LFO2 ITEM FILL",
-   "options": [
+    "CHAOS",
     "BD FILL",
     "SD FILL",
     "HH FILL",
     "OH FILL",
-    "CP FILL"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo2_i_len",
-   "name": "LFO2 ITEM LEN",
-   "options": [
-    "BD LENGTH",
-    "SD LENGTH",
-    "HH LENGTH",
-    "OH LENGTH",
-    "CP LENGTH"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo2_i_rot",
-   "name": "LFO2 ITEM ROT",
-   "options": [
-    "BD ROTATE",
-    "SD ROTATE",
-    "HH ROTATE",
-    "OH ROTATE",
-    "CP ROTATE"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo2_i_prob",
-   "name": "LFO2 ITEM PROB",
-   "options": [
     "BD PROB",
     "SD PROB",
     "HH PROB",
     "OH PROB",
-    "CP PROB"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo2_i_vel",
-   "name": "LFO2 ITEM VEL",
-   "options": [
-    "ACCENT",
-    "NORMAL"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo2_i_feel",
-   "name": "LFO2 ITEM FEEL",
-   "options": [
-    "SWING AMOUNT",
-    "BD PUSH",
-    "SD PUSH",
-    "HH PUSH",
-    "OH PUSH",
-    "CP PUSH"
+    "BD VEL",
+    "SD VEL",
+    "HH VEL",
+    "OH VEL",
+    "BD GATE",
+    "SD GATE",
+    "HH GATE",
+    "OH GATE",
+    "BD LEN",
+    "SD LEN",
+    "HH LEN",
+    "OH LEN",
+    "BD ROT",
+    "SD ROT",
+    "HH ROT",
+    "OH ROT"
    ],
    "default": 0
   },
@@ -870,97 +668,37 @@
    "display": "int"
   },
   {
-   "key": "lfo3_grp",
+   "key": "lfo3_dest",
    "name": "LFO3 TARGET",
    "options": [
     "OFF",
-    "MAP",
-    "FILL",
-    "LENGTH",
-    "ROTATE",
-    "PROBABILITY",
-    "VELOCITY",
-    "FEEL"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo3_i_map",
-   "name": "LFO3 ITEM MAP",
-   "options": [
     "MAP X",
     "MAP Y",
-    "CHAOS"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo3_i_fill",
-   "name": "LFO3 ITEM FILL",
-   "options": [
+    "CHAOS",
     "BD FILL",
     "SD FILL",
     "HH FILL",
     "OH FILL",
-    "CP FILL"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo3_i_len",
-   "name": "LFO3 ITEM LEN",
-   "options": [
-    "BD LENGTH",
-    "SD LENGTH",
-    "HH LENGTH",
-    "OH LENGTH",
-    "CP LENGTH"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo3_i_rot",
-   "name": "LFO3 ITEM ROT",
-   "options": [
-    "BD ROTATE",
-    "SD ROTATE",
-    "HH ROTATE",
-    "OH ROTATE",
-    "CP ROTATE"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo3_i_prob",
-   "name": "LFO3 ITEM PROB",
-   "options": [
     "BD PROB",
     "SD PROB",
     "HH PROB",
     "OH PROB",
-    "CP PROB"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo3_i_vel",
-   "name": "LFO3 ITEM VEL",
-   "options": [
-    "ACCENT",
-    "NORMAL"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo3_i_feel",
-   "name": "LFO3 ITEM FEEL",
-   "options": [
-    "SWING AMOUNT",
-    "BD PUSH",
-    "SD PUSH",
-    "HH PUSH",
-    "OH PUSH",
-    "CP PUSH"
+    "BD VEL",
+    "SD VEL",
+    "HH VEL",
+    "OH VEL",
+    "BD GATE",
+    "SD GATE",
+    "HH GATE",
+    "OH GATE",
+    "BD LEN",
+    "SD LEN",
+    "HH LEN",
+    "OH LEN",
+    "BD ROT",
+    "SD ROT",
+    "HH ROT",
+    "OH ROT"
    ],
    "default": 0
   },
@@ -1026,97 +764,37 @@
    "display": "int"
   },
   {
-   "key": "lfo4_grp",
+   "key": "lfo4_dest",
    "name": "LFO4 TARGET",
    "options": [
     "OFF",
-    "MAP",
-    "FILL",
-    "LENGTH",
-    "ROTATE",
-    "PROBABILITY",
-    "VELOCITY",
-    "FEEL"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo4_i_map",
-   "name": "LFO4 ITEM MAP",
-   "options": [
     "MAP X",
     "MAP Y",
-    "CHAOS"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo4_i_fill",
-   "name": "LFO4 ITEM FILL",
-   "options": [
+    "CHAOS",
     "BD FILL",
     "SD FILL",
     "HH FILL",
     "OH FILL",
-    "CP FILL"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo4_i_len",
-   "name": "LFO4 ITEM LEN",
-   "options": [
-    "BD LENGTH",
-    "SD LENGTH",
-    "HH LENGTH",
-    "OH LENGTH",
-    "CP LENGTH"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo4_i_rot",
-   "name": "LFO4 ITEM ROT",
-   "options": [
-    "BD ROTATE",
-    "SD ROTATE",
-    "HH ROTATE",
-    "OH ROTATE",
-    "CP ROTATE"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo4_i_prob",
-   "name": "LFO4 ITEM PROB",
-   "options": [
     "BD PROB",
     "SD PROB",
     "HH PROB",
     "OH PROB",
-    "CP PROB"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo4_i_vel",
-   "name": "LFO4 ITEM VEL",
-   "options": [
-    "ACCENT",
-    "NORMAL"
-   ],
-   "default": 0
-  },
-  {
-   "key": "lfo4_i_feel",
-   "name": "LFO4 ITEM FEEL",
-   "options": [
-    "SWING AMOUNT",
-    "BD PUSH",
-    "SD PUSH",
-    "HH PUSH",
-    "OH PUSH",
-    "CP PUSH"
+    "BD VEL",
+    "SD VEL",
+    "HH VEL",
+    "OH VEL",
+    "BD GATE",
+    "SD GATE",
+    "HH GATE",
+    "OH GATE",
+    "BD LEN",
+    "SD LEN",
+    "HH LEN",
+    "OH LEN",
+    "BD ROT",
+    "SD ROT",
+    "HH ROT",
+    "OH ROT"
    ],
    "default": 0
   },
@@ -1124,23 +802,23 @@
    "key": "mod_map_x",
    "name": "~MAP X",
    "min": 0,
-   "max": 255,
-   "default": 128,
+   "max": 71,
+   "default": 36,
    "display": "int"
   },
   {
    "key": "mod_map_y",
    "name": "~MAP Y",
    "min": 0,
-   "max": 255,
-   "default": 128,
+   "max": 71,
+   "default": 36,
    "display": "int"
   },
   {
    "key": "mod_chaos",
    "name": "~CHAOS",
    "min": 0,
-   "max": 255,
+   "max": 71,
    "default": 0,
    "display": "int"
   },
@@ -1148,119 +826,31 @@
    "key": "mod_bd_fill",
    "name": "~BD FILL",
    "min": 0,
-   "max": 255,
-   "default": 128,
+   "max": 71,
+   "default": 36,
    "display": "int"
   },
   {
    "key": "mod_sd_fill",
    "name": "~SD FILL",
    "min": 0,
-   "max": 255,
-   "default": 128,
+   "max": 71,
+   "default": 36,
    "display": "int"
   },
   {
    "key": "mod_hh_fill",
    "name": "~HH FILL",
    "min": 0,
-   "max": 255,
-   "default": 128,
+   "max": 71,
+   "default": 36,
    "display": "int"
   },
   {
    "key": "mod_oh_fill",
    "name": "~OH FILL",
    "min": 0,
-   "max": 255,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "mod_cp_fill",
-   "name": "~CP FILL",
-   "min": 0,
-   "max": 255,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "mod_len_bd",
-   "name": "~BD LEN",
-   "min": 1,
-   "max": 32,
-   "default": 16,
-   "display": "int"
-  },
-  {
-   "key": "mod_len_sd",
-   "name": "~SD LEN",
-   "min": 1,
-   "max": 32,
-   "default": 16,
-   "display": "int"
-  },
-  {
-   "key": "mod_len_hh",
-   "name": "~HH LEN",
-   "min": 1,
-   "max": 32,
-   "default": 16,
-   "display": "int"
-  },
-  {
-   "key": "mod_len_oh",
-   "name": "~OH LEN",
-   "min": 1,
-   "max": 32,
-   "default": 16,
-   "display": "int"
-  },
-  {
-   "key": "mod_len_cp",
-   "name": "~CP LEN",
-   "min": 1,
-   "max": 32,
-   "default": 16,
-   "display": "int"
-  },
-  {
-   "key": "mod_rot_bd",
-   "name": "~BD ROT",
-   "min": 0,
-   "max": 31,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "mod_rot_sd",
-   "name": "~SD ROT",
-   "min": 0,
-   "max": 31,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "mod_rot_hh",
-   "name": "~HH ROT",
-   "min": 0,
-   "max": 31,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "mod_rot_oh",
-   "name": "~OH ROT",
-   "min": 0,
-   "max": 31,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "mod_rot_cp",
-   "name": "~CP ROT",
-   "min": 0,
-   "max": 31,
+   "max": 71,
    "default": 0,
    "display": "int"
   },
@@ -1268,103 +858,159 @@
    "key": "mod_prob_bd",
    "name": "~BD PROB",
    "min": 0,
-   "max": 100,
-   "default": 100,
+   "max": 71,
+   "default": 71,
    "display": "int"
   },
   {
    "key": "mod_prob_sd",
    "name": "~SD PROB",
    "min": 0,
-   "max": 100,
-   "default": 100,
+   "max": 71,
+   "default": 71,
    "display": "int"
   },
   {
    "key": "mod_prob_hh",
    "name": "~HH PROB",
    "min": 0,
-   "max": 100,
-   "default": 100,
+   "max": 71,
+   "default": 71,
    "display": "int"
   },
   {
    "key": "mod_prob_oh",
    "name": "~OH PROB",
    "min": 0,
-   "max": 100,
-   "default": 100,
+   "max": 71,
+   "default": 71,
    "display": "int"
   },
   {
-   "key": "mod_prob_cp",
-   "name": "~CP PROB",
+   "key": "mod_vel_bd",
+   "name": "~BD VEL",
    "min": 0,
-   "max": 100,
-   "default": 100,
+   "max": 71,
+   "default": 71,
    "display": "int"
   },
   {
-   "key": "mod_accent_vel",
-   "name": "~ACCENT VEL",
-   "min": 1,
-   "max": 127,
-   "default": 127,
-   "display": "int"
-  },
-  {
-   "key": "mod_normal_vel",
-   "name": "~NORMAL VEL",
-   "min": 1,
-   "max": 127,
-   "default": 90,
-   "display": "int"
-  },
-  {
-   "key": "mod_swing_amt",
-   "name": "~SWING AMT",
+   "key": "mod_vel_sd",
+   "name": "~SD VEL",
    "min": 0,
-   "max": 100,
+   "max": 71,
+   "default": 71,
+   "display": "int"
+  },
+  {
+   "key": "mod_vel_hh",
+   "name": "~HH VEL",
+   "min": 0,
+   "max": 71,
+   "default": 71,
+   "display": "int"
+  },
+  {
+   "key": "mod_vel_oh",
+   "name": "~OH VEL",
+   "min": 0,
+   "max": 71,
+   "default": 71,
+   "display": "int"
+  },
+  {
+   "key": "mod_gate_bd",
+   "name": "~BD GATE",
+   "min": 0,
+   "max": 71,
    "default": 0,
    "display": "int"
   },
   {
-   "key": "mod_push_bd",
-   "name": "~BD PUSH",
+   "key": "mod_gate_sd",
+   "name": "~SD GATE",
    "min": 0,
-   "max": 16,
+   "max": 71,
    "default": 0,
    "display": "int"
   },
   {
-   "key": "mod_push_sd",
-   "name": "~SD PUSH",
+   "key": "mod_gate_hh",
+   "name": "~HH GATE",
    "min": 0,
-   "max": 16,
+   "max": 71,
    "default": 0,
    "display": "int"
   },
   {
-   "key": "mod_push_hh",
-   "name": "~HH PUSH",
+   "key": "mod_gate_oh",
+   "name": "~OH GATE",
    "min": 0,
-   "max": 16,
+   "max": 71,
    "default": 0,
    "display": "int"
   },
   {
-   "key": "mod_push_oh",
-   "name": "~OH PUSH",
+   "key": "mod_len_bd",
+   "name": "~BD LEN",
    "min": 0,
-   "max": 16,
+   "max": 71,
+   "default": 34,
+   "display": "int"
+  },
+  {
+   "key": "mod_len_sd",
+   "name": "~SD LEN",
+   "min": 0,
+   "max": 71,
+   "default": 34,
+   "display": "int"
+  },
+  {
+   "key": "mod_len_hh",
+   "name": "~HH LEN",
+   "min": 0,
+   "max": 71,
+   "default": 34,
+   "display": "int"
+  },
+  {
+   "key": "mod_len_oh",
+   "name": "~OH LEN",
+   "min": 0,
+   "max": 71,
+   "default": 34,
+   "display": "int"
+  },
+  {
+   "key": "mod_rot_bd",
+   "name": "~BD ROT",
+   "min": 0,
+   "max": 71,
    "default": 0,
    "display": "int"
   },
   {
-   "key": "mod_push_cp",
-   "name": "~CP PUSH",
+   "key": "mod_rot_sd",
+   "name": "~SD ROT",
    "min": 0,
-   "max": 16,
+   "max": 71,
+   "default": 0,
+   "display": "int"
+  },
+  {
+   "key": "mod_rot_hh",
+   "name": "~HH ROT",
+   "min": 0,
+   "max": 71,
+   "default": 0,
+   "display": "int"
+  },
+  {
+   "key": "mod_rot_oh",
+   "name": "~OH ROT",
+   "min": 0,
+   "max": 71,
    "default": 0,
    "display": "int"
   },
@@ -1401,10 +1047,66 @@
    "display": "int"
   },
   {
-   "key": "led_cp",
-   "name": "~LED CP",
+   "key": "lon_bd",
+   "name": "~ON LIGHT BD",
    "min": 0,
-   "max": 3,
+   "max": 6,
+   "default": 1,
+   "display": "int"
+  },
+  {
+   "key": "lon_sd",
+   "name": "~ON LIGHT SD",
+   "min": 0,
+   "max": 6,
+   "default": 1,
+   "display": "int"
+  },
+  {
+   "key": "lon_hh",
+   "name": "~ON LIGHT HH",
+   "min": 0,
+   "max": 6,
+   "default": 1,
+   "display": "int"
+  },
+  {
+   "key": "lon_oh",
+   "name": "~ON LIGHT OH",
+   "min": 0,
+   "max": 6,
+   "default": 1,
+   "display": "int"
+  },
+  {
+   "key": "lso_bd",
+   "name": "~SOLO LIGHT BD",
+   "min": 0,
+   "max": 6,
+   "default": 0,
+   "display": "int"
+  },
+  {
+   "key": "lso_sd",
+   "name": "~SOLO LIGHT SD",
+   "min": 0,
+   "max": 6,
+   "default": 0,
+   "display": "int"
+  },
+  {
+   "key": "lso_hh",
+   "name": "~SOLO LIGHT HH",
+   "min": 0,
+   "max": 6,
+   "default": 0,
+   "display": "int"
+  },
+  {
+   "key": "lso_oh",
+   "name": "~SOLO LIGHT OH",
+   "min": 0,
+   "max": 6,
    "default": 0,
    "display": "int"
   },
@@ -1412,7 +1114,7 @@
    "key": "dig_map_x_0",
    "name": "~MAP X D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 1,
    "display": "int"
   },
@@ -1420,7 +1122,7 @@
    "key": "dig_map_x_1",
    "name": "~MAP X D1",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 2,
    "display": "int"
   },
@@ -1428,7 +1130,7 @@
    "key": "dig_map_x_2",
    "name": "~MAP X D2",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 8,
    "display": "int"
   },
@@ -1436,7 +1138,7 @@
    "key": "dig_map_y_0",
    "name": "~MAP Y D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 1,
    "display": "int"
   },
@@ -1444,7 +1146,7 @@
    "key": "dig_map_y_1",
    "name": "~MAP Y D1",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 2,
    "display": "int"
   },
@@ -1452,7 +1154,7 @@
    "key": "dig_map_y_2",
    "name": "~MAP Y D2",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 8,
    "display": "int"
   },
@@ -1460,7 +1162,7 @@
    "key": "dig_chaos_0",
    "name": "~CHAOS D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 10,
    "display": "int"
   },
@@ -1468,7 +1170,7 @@
    "key": "dig_chaos_1",
    "name": "~CHAOS D1",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 10,
    "display": "int"
   },
@@ -1476,79 +1178,7 @@
    "key": "dig_chaos_2",
    "name": "~CHAOS D2",
    "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_accent_vel_0",
-   "name": "~ACCENT VEL D0",
-   "min": 0,
-   "max": 20,
-   "default": 1,
-   "display": "int"
-  },
-  {
-   "key": "dig_accent_vel_1",
-   "name": "~ACCENT VEL D1",
-   "min": 0,
-   "max": 20,
-   "default": 2,
-   "display": "int"
-  },
-  {
-   "key": "dig_accent_vel_2",
-   "name": "~ACCENT VEL D2",
-   "min": 0,
-   "max": 20,
-   "default": 7,
-   "display": "int"
-  },
-  {
-   "key": "dig_normal_vel_0",
-   "name": "~NORMAL VEL D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_normal_vel_1",
-   "name": "~NORMAL VEL D1",
-   "min": 0,
-   "max": 20,
-   "default": 9,
-   "display": "int"
-  },
-  {
-   "key": "dig_normal_vel_2",
-   "name": "~NORMAL VEL D2",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_swing_amt_0",
-   "name": "~SWING AMT D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_swing_amt_1",
-   "name": "~SWING AMT D1",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_swing_amt_2",
-   "name": "~SWING AMT D2",
-   "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 0,
    "display": "int"
   },
@@ -1556,7 +1186,7 @@
    "key": "dig_channel_0",
    "name": "~CHANNEL D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 10,
    "display": "int"
   },
@@ -1564,135 +1194,15 @@
    "key": "dig_channel_1",
    "name": "~CHANNEL D1",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 1,
-   "display": "int"
-  },
-  {
-   "key": "dig_bd_fill_0",
-   "name": "~BD FILL D0",
-   "min": 0,
-   "max": 20,
-   "default": 1,
-   "display": "int"
-  },
-  {
-   "key": "dig_bd_fill_1",
-   "name": "~BD FILL D1",
-   "min": 0,
-   "max": 20,
-   "default": 2,
-   "display": "int"
-  },
-  {
-   "key": "dig_bd_fill_2",
-   "name": "~BD FILL D2",
-   "min": 0,
-   "max": 20,
-   "default": 8,
-   "display": "int"
-  },
-  {
-   "key": "dig_sd_fill_0",
-   "name": "~SD FILL D0",
-   "min": 0,
-   "max": 20,
-   "default": 1,
-   "display": "int"
-  },
-  {
-   "key": "dig_sd_fill_1",
-   "name": "~SD FILL D1",
-   "min": 0,
-   "max": 20,
-   "default": 2,
-   "display": "int"
-  },
-  {
-   "key": "dig_sd_fill_2",
-   "name": "~SD FILL D2",
-   "min": 0,
-   "max": 20,
-   "default": 8,
-   "display": "int"
-  },
-  {
-   "key": "dig_hh_fill_0",
-   "name": "~HH FILL D0",
-   "min": 0,
-   "max": 20,
-   "default": 1,
-   "display": "int"
-  },
-  {
-   "key": "dig_hh_fill_1",
-   "name": "~HH FILL D1",
-   "min": 0,
-   "max": 20,
-   "default": 2,
-   "display": "int"
-  },
-  {
-   "key": "dig_hh_fill_2",
-   "name": "~HH FILL D2",
-   "min": 0,
-   "max": 20,
-   "default": 8,
-   "display": "int"
-  },
-  {
-   "key": "dig_oh_fill_0",
-   "name": "~OH FILL D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_oh_fill_1",
-   "name": "~OH FILL D1",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_oh_fill_2",
-   "name": "~OH FILL D2",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_cp_fill_0",
-   "name": "~CP FILL D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_cp_fill_1",
-   "name": "~CP FILL D1",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_cp_fill_2",
-   "name": "~CP FILL D2",
-   "min": 0,
-   "max": 20,
-   "default": 0,
    "display": "int"
   },
   {
    "key": "dig_prob_bd_0",
    "name": "~BD PROB D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 1,
    "display": "int"
   },
@@ -1700,7 +1210,7 @@
    "key": "dig_prob_bd_1",
    "name": "~BD PROB D1",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 0,
    "display": "int"
   },
@@ -1708,7 +1218,7 @@
    "key": "dig_prob_bd_2",
    "name": "~BD PROB D2",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 0,
    "display": "int"
   },
@@ -1716,7 +1226,7 @@
    "key": "dig_prob_sd_0",
    "name": "~SD PROB D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 1,
    "display": "int"
   },
@@ -1724,7 +1234,7 @@
    "key": "dig_prob_sd_1",
    "name": "~SD PROB D1",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 0,
    "display": "int"
   },
@@ -1732,7 +1242,7 @@
    "key": "dig_prob_sd_2",
    "name": "~SD PROB D2",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 0,
    "display": "int"
   },
@@ -1740,7 +1250,7 @@
    "key": "dig_prob_hh_0",
    "name": "~HH PROB D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 1,
    "display": "int"
   },
@@ -1748,7 +1258,7 @@
    "key": "dig_prob_hh_1",
    "name": "~HH PROB D1",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 0,
    "display": "int"
   },
@@ -1756,7 +1266,7 @@
    "key": "dig_prob_hh_2",
    "name": "~HH PROB D2",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 0,
    "display": "int"
   },
@@ -1764,7 +1274,7 @@
    "key": "dig_prob_oh_0",
    "name": "~OH PROB D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 1,
    "display": "int"
   },
@@ -1772,7 +1282,7 @@
    "key": "dig_prob_oh_1",
    "name": "~OH PROB D1",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 0,
    "display": "int"
   },
@@ -1780,311 +1290,7 @@
    "key": "dig_prob_oh_2",
    "name": "~OH PROB D2",
    "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_prob_cp_0",
-   "name": "~CP PROB D0",
-   "min": 0,
-   "max": 20,
-   "default": 1,
-   "display": "int"
-  },
-  {
-   "key": "dig_prob_cp_1",
-   "name": "~CP PROB D1",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_prob_cp_2",
-   "name": "~CP PROB D2",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_vel_bd_0",
-   "name": "~BD VEL D0",
-   "min": 0,
-   "max": 20,
-   "default": 1,
-   "display": "int"
-  },
-  {
-   "key": "dig_vel_bd_1",
-   "name": "~BD VEL D1",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_vel_bd_2",
-   "name": "~BD VEL D2",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_vel_sd_0",
-   "name": "~SD VEL D0",
-   "min": 0,
-   "max": 20,
-   "default": 1,
-   "display": "int"
-  },
-  {
-   "key": "dig_vel_sd_1",
-   "name": "~SD VEL D1",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_vel_sd_2",
-   "name": "~SD VEL D2",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_vel_hh_0",
-   "name": "~HH VEL D0",
-   "min": 0,
-   "max": 20,
-   "default": 1,
-   "display": "int"
-  },
-  {
-   "key": "dig_vel_hh_1",
-   "name": "~HH VEL D1",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_vel_hh_2",
-   "name": "~HH VEL D2",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_vel_oh_0",
-   "name": "~OH VEL D0",
-   "min": 0,
-   "max": 20,
-   "default": 1,
-   "display": "int"
-  },
-  {
-   "key": "dig_vel_oh_1",
-   "name": "~OH VEL D1",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_vel_oh_2",
-   "name": "~OH VEL D2",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_vel_cp_0",
-   "name": "~CP VEL D0",
-   "min": 0,
-   "max": 20,
-   "default": 1,
-   "display": "int"
-  },
-  {
-   "key": "dig_vel_cp_1",
-   "name": "~CP VEL D1",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_vel_cp_2",
-   "name": "~CP VEL D2",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_gate_bd_0",
-   "name": "~BD GATE D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_gate_bd_1",
-   "name": "~BD GATE D1",
-   "min": 0,
-   "max": 20,
-   "default": 1,
-   "display": "int"
-  },
-  {
-   "key": "dig_gate_sd_0",
-   "name": "~SD GATE D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_gate_sd_1",
-   "name": "~SD GATE D1",
-   "min": 0,
-   "max": 20,
-   "default": 1,
-   "display": "int"
-  },
-  {
-   "key": "dig_gate_hh_0",
-   "name": "~HH GATE D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_gate_hh_1",
-   "name": "~HH GATE D1",
-   "min": 0,
-   "max": 20,
-   "default": 1,
-   "display": "int"
-  },
-  {
-   "key": "dig_gate_oh_0",
-   "name": "~OH GATE D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_gate_oh_1",
-   "name": "~OH GATE D1",
-   "min": 0,
-   "max": 20,
-   "default": 1,
-   "display": "int"
-  },
-  {
-   "key": "dig_gate_cp_0",
-   "name": "~CP GATE D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_gate_cp_1",
-   "name": "~CP GATE D1",
-   "min": 0,
-   "max": 20,
-   "default": 1,
-   "display": "int"
-  },
-  {
-   "key": "dig_push_bd_0",
-   "name": "~BD PUSH D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_push_bd_1",
-   "name": "~BD PUSH D1",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_push_sd_0",
-   "name": "~SD PUSH D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_push_sd_1",
-   "name": "~SD PUSH D1",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_push_hh_0",
-   "name": "~HH PUSH D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_push_hh_1",
-   "name": "~HH PUSH D1",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_push_oh_0",
-   "name": "~OH PUSH D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_push_oh_1",
-   "name": "~OH PUSH D1",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_push_cp_0",
-   "name": "~CP PUSH D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_push_cp_1",
-   "name": "~CP PUSH D1",
-   "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 0,
    "display": "int"
   },
@@ -2092,7 +1298,7 @@
    "key": "dig_len_bd_0",
    "name": "~BD LEN D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 1,
    "display": "int"
   },
@@ -2100,7 +1306,7 @@
    "key": "dig_len_bd_1",
    "name": "~BD LEN D1",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 6,
    "display": "int"
   },
@@ -2108,7 +1314,7 @@
    "key": "dig_len_sd_0",
    "name": "~SD LEN D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 1,
    "display": "int"
   },
@@ -2116,7 +1322,7 @@
    "key": "dig_len_sd_1",
    "name": "~SD LEN D1",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 6,
    "display": "int"
   },
@@ -2124,7 +1330,7 @@
    "key": "dig_len_hh_0",
    "name": "~HH LEN D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 1,
    "display": "int"
   },
@@ -2132,7 +1338,7 @@
    "key": "dig_len_hh_1",
    "name": "~HH LEN D1",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 6,
    "display": "int"
   },
@@ -2140,7 +1346,7 @@
    "key": "dig_len_oh_0",
    "name": "~OH LEN D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 1,
    "display": "int"
   },
@@ -2148,23 +1354,7 @@
    "key": "dig_len_oh_1",
    "name": "~OH LEN D1",
    "min": 0,
-   "max": 20,
-   "default": 6,
-   "display": "int"
-  },
-  {
-   "key": "dig_len_cp_0",
-   "name": "~CP LEN D0",
-   "min": 0,
-   "max": 20,
-   "default": 1,
-   "display": "int"
-  },
-  {
-   "key": "dig_len_cp_1",
-   "name": "~CP LEN D1",
-   "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 6,
    "display": "int"
   },
@@ -2172,7 +1362,7 @@
    "key": "dig_rot_bd_0",
    "name": "~BD ROT D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 10,
    "display": "int"
   },
@@ -2180,7 +1370,7 @@
    "key": "dig_rot_bd_1",
    "name": "~BD ROT D1",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 0,
    "display": "int"
   },
@@ -2188,7 +1378,7 @@
    "key": "dig_rot_sd_0",
    "name": "~SD ROT D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 10,
    "display": "int"
   },
@@ -2196,7 +1386,7 @@
    "key": "dig_rot_sd_1",
    "name": "~SD ROT D1",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 0,
    "display": "int"
   },
@@ -2204,7 +1394,7 @@
    "key": "dig_rot_hh_0",
    "name": "~HH ROT D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 10,
    "display": "int"
   },
@@ -2212,7 +1402,7 @@
    "key": "dig_rot_hh_1",
    "name": "~HH ROT D1",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 0,
    "display": "int"
   },
@@ -2220,7 +1410,7 @@
    "key": "dig_rot_oh_0",
    "name": "~OH ROT D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 10,
    "display": "int"
   },
@@ -2228,23 +1418,7 @@
    "key": "dig_rot_oh_1",
    "name": "~OH ROT D1",
    "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_rot_cp_0",
-   "name": "~CP ROT D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_rot_cp_1",
-   "name": "~CP ROT D1",
-   "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 0,
    "display": "int"
   },
@@ -2252,7 +1426,7 @@
    "key": "dig_bd_note_0",
    "name": "~BD NOTE D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 10,
    "display": "int"
   },
@@ -2260,7 +1434,7 @@
    "key": "dig_bd_note_1",
    "name": "~BD NOTE D1",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 3,
    "display": "int"
   },
@@ -2268,7 +1442,7 @@
    "key": "dig_bd_note_2",
    "name": "~BD NOTE D2",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 6,
    "display": "int"
   },
@@ -2276,7 +1450,7 @@
    "key": "dig_sd_note_0",
    "name": "~SD NOTE D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 10,
    "display": "int"
   },
@@ -2284,7 +1458,7 @@
    "key": "dig_sd_note_1",
    "name": "~SD NOTE D1",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 3,
    "display": "int"
   },
@@ -2292,7 +1466,7 @@
    "key": "dig_sd_note_2",
    "name": "~SD NOTE D2",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 8,
    "display": "int"
   },
@@ -2300,7 +1474,7 @@
    "key": "dig_hh_note_0",
    "name": "~HH NOTE D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 10,
    "display": "int"
   },
@@ -2308,7 +1482,7 @@
    "key": "dig_hh_note_1",
    "name": "~HH NOTE D1",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 4,
    "display": "int"
   },
@@ -2316,7 +1490,7 @@
    "key": "dig_hh_note_2",
    "name": "~HH NOTE D2",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 2,
    "display": "int"
   },
@@ -2324,7 +1498,7 @@
    "key": "dig_oh_note_0",
    "name": "~OH NOTE D0",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 10,
    "display": "int"
   },
@@ -2332,7 +1506,7 @@
    "key": "dig_oh_note_1",
    "name": "~OH NOTE D1",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 4,
    "display": "int"
   },
@@ -2340,128 +1514,8 @@
    "key": "dig_oh_note_2",
    "name": "~OH NOTE D2",
    "min": 0,
-   "max": 20,
+   "max": 10,
    "default": 6,
-   "display": "int"
-  },
-  {
-   "key": "dig_cp_note_0",
-   "name": "~CP NOTE D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_cp_note_1",
-   "name": "~CP NOTE D1",
-   "min": 0,
-   "max": 20,
-   "default": 3,
-   "display": "int"
-  },
-  {
-   "key": "dig_cp_note_2",
-   "name": "~CP NOTE D2",
-   "min": 0,
-   "max": 20,
-   "default": 9,
-   "display": "int"
-  },
-  {
-   "key": "dig_lfo1_depth_0",
-   "name": "~LFO1 DEPTH D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_lfo1_depth_1",
-   "name": "~LFO1 DEPTH D1",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_lfo1_depth_2",
-   "name": "~LFO1 DEPTH D2",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_lfo2_depth_0",
-   "name": "~LFO2 DEPTH D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_lfo2_depth_1",
-   "name": "~LFO2 DEPTH D1",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_lfo2_depth_2",
-   "name": "~LFO2 DEPTH D2",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_lfo3_depth_0",
-   "name": "~LFO3 DEPTH D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_lfo3_depth_1",
-   "name": "~LFO3 DEPTH D1",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_lfo3_depth_2",
-   "name": "~LFO3 DEPTH D2",
-   "min": 0,
-   "max": 20,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "dig_lfo4_depth_0",
-   "name": "~LFO4 DEPTH D0",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_lfo4_depth_1",
-   "name": "~LFO4 DEPTH D1",
-   "min": 0,
-   "max": 20,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_lfo4_depth_2",
-   "name": "~LFO4 DEPTH D2",
-   "min": 0,
-   "max": 20,
-   "default": 0,
    "display": "int"
   },
   {

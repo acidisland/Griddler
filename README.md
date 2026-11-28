@@ -1,6 +1,6 @@
 # Griddler
 
-**MIDI sequencer** · a five-voice topographic drum sequencer with LFOs for the MPC · maker in MPC: Acid Island · licence: GPL-3.0
+**MIDI sequencer** · a four-voice topographic drum sequencer with LFOs for the MPC · maker in MPC: Acid Island · licence: GPL-3.0
 
 Griddler is built on Émilie Gillet's open-source **Grids** (Mutable Instruments): the same drum maps, map interpolation, chaos and Euclidean mode, rewritten with per-instance state and extended. It is not made or endorsed by Mutable Instruments; the name and look are its own (a pale panel, black knobs, one red accent, boxed groups).
 
@@ -8,12 +8,12 @@ It makes no sound. Press play and it sends notes out of its own MIDI port to a d
 
 ## What it adds to Drum Map
 
-- **Five voices**: BD, SD, HH, OH, CP. In DRUMS mode OH reads the HH map half a pattern later and CP reads the SD map 8 steps later; in EUCLIDEAN mode each has its own length. A FILL of 0 keeps a voice silent (OH and CP start at 0).
+- **Four voices**: BD, SD, HH, OH. In DRUMS mode OH reads the HH map half a pattern later; in EUCLIDEAN mode each has its own length. A FILL of 0 keeps a voice silent (OH starts at 0). On the VOICES page each voice has ON and SOLO (soloing a voice turns it on; turning it off clears its solo). Each button has a light that pulses green with the voice's hits; while any voice is soloed the other ON voices pulse red.
 - **Per voice**: ON (translucent push button, lights green), SOLO, PROB, VEL %, GATE (ticks), PUSH (laid-back timing) and ROT (rotate).
 - **Swing**: continuous SWING AMT 0-100 % plus the old OFF/LIGHT/MEDIUM/HEAVY menu (the larger wins). Swing and push are timed in samples.
-- **Four LFOs** (LFO tab, two sub-pages: press the key again): WAVE (SIN TRI UP DOWN SQR RND), CLOCK (FREE or SYNC). In SYNC, a SYNC DIVISION menu (8 bars to 1/16, triplets, dotted) sits beside CLOCK; in FREE it is replaced by a RATE knob, 1 cycle per minute to 1 kHz (0.017 to 1000 Hz, exponential, shown in a 4-digit window). DEPTH, and one destination: TARGET (MAP, FILL, LENGTH, ROTATE, PROBABILITY, VELOCITY, FEEL) then ITEM, whose menu lists that target's real names (BD FILL, OH PUSH ...). The knob itself never moves.
+- **Four LFOs** (LFO tab, two sub-pages: press the key again): WAVE (SIN TRI UP DOWN SQR RND), CLOCK (FREE or SYNC). A RATE knob (FREE, 1 cycle per minute to 1 kHz, 4-digit window) and a SYNC DIVISION menu (grouped: bars, straight, triplet, dotted) are both always shown; CLOCK says which one counts. DEPTH, and one TARGET menu that lists every destination in headed columns: MAP X/Y, CHAOS, then FILL, PROBABILITY, VELOCITY, GATE, LENGTH and ROTATE for each voice. Full depth sweeps the target's whole range. The knob itself never moves; its live-value line does.
 - **Tabs**: MAP, VOICES, RHYTHM, LFO (2 sub-pages), SETUP (note numbers, channel, resolution, setup steps, thank-you).
-- **Look** (after the Grids panel): matte brushed-aluminium surface; black knobs with a thick ridged rubber grip, a smaller coloured cap and a pointer in the cap's colour running out to the grip's edge (white = position, mapping and push; turquoise = amount; pink = time); chip labels (grey with panel-coloured text, turquoise, pink); dotted lines; a dot-matrix band on top and a plain rule at the bottom; green LEDs; 7-segment number windows; dropdown menus for MODE, SWING (in the FEEL panel beside SWING AMT), WAVE, CLOCK, SYNC DIVISION, TARGET, ITEM. Titillium Web type (MPC's own live-text font). No red. No Mutable logo, name or artwork.
+- **Look** (after the Grids panel): matte brushed-aluminium surface; black knobs with a thick ridged rubber grip, a smaller coloured cap and a pointer in the cap's colour running out to the grip's edge (white = position, mapping and push; turquoise = amount; pink = time); soft-rectangle labels (grey with panel-coloured text, turquoise, pink); dotted lines; a dot-matrix band on top and a plain rule at the bottom; green LEDs; 7-segment number windows; dropdown menus (white text, collapsed value in LED green, scroll with the data wheel) for MODE, SWING (beside SWING AMT), WAVE, CLOCK, SYNC DIVISION, TARGET. Titillium Web type (MPC's own live-text font). Red only for the solo pulse. No Mutable logo, name or artwork.
 
 ## Efficiency (MPC One)
 

@@ -3,7 +3,7 @@
 every picture in images/. Run from the repo root:  python3 tools/gen.py     (needs Pillow)
 
 Look (after the Grids panel): matte aluminium, black rubber-grip knobs with a coloured cap (white = position, turquoise =
-amount, pink = time), dotted lines, chip labels, green LEDs, 7-segment number windows. No red anywhere.
+amount, pink = time), dotted lines, soft-rectangle labels, green LEDs, 7-segment number windows. Red only for the solo pulse.
 RINGS / DIGITS = False drops the live-value LEDs / the 7-segment windows (each is a filmstrip MPC caches per load)."""
 import json, math, os, hashlib, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -12,11 +12,12 @@ from gen_spec import _by
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RINGS, DIGITS, RING_FRAMES = True, True, 32
+RINGS, DIGITS = True, True
 FONT = os.path.join(ROOT, "fonts", "TitilliumWeb-Bold.ttf")
 AL = "c8cbcd"; INK = "1d2124"; GREY = "5b6266"
-CAP = {"white": "f5f5f2", "turq": "1db4c6", "pink": "ec4a86"}
-DIGIT = {"white": (232, 242, 228), "turq": (70, 224, 240), "pink": (255, 96, 150)}
+CAP = {"white": "f5f5f2", "turq": "1ab9b0", "pink": "f0486f"}
+DIGIT = {"white": (146, 244, 72), "turq": (146, 244, 72), "pink": (146, 244, 72)}   # all number windows LED green
+LEDGREEN = "92f448"
 R_BIG, R_SMALL = 46, 38
 
 def out(path, text):
@@ -35,7 +36,7 @@ def c_header():
     o.append("static const param_t k_params[P_COUNT] = {")
     for key, name, lo, hi, df, options in PARAMS:
         o.append('  {"%s", %d, %d, %d, %s},' % (key, lo, hi, df, names[tuple(options)] if options else "0"))
-    o += ["};", "#define NMOD %d" % len(MOD_TARGETS), "/* {live-value mirror, knob} */", "static const int k_mod_map[NMOD][2] = {"]
+    o += ["};", "#define NDEST %d" % len(DESTS), "/* LFO TARGET option -> parameter (-1 = OFF) */", "static const int k_dest[NDEST] = {-1, %s};" % ", ".join("P_" + k.upper() for k in DEST_KEYS), "#define NMOD %d" % len(MOD_TARGETS), "/* {live-value mirror, knob} */", "static const int k_mod_map[NMOD][2] = {"]
     o += ["  {P_MOD_%s, P_%s}," % (k.upper(), k.upper()) for k in MOD_TARGETS]
     o += ["};", "#define NDIGD %d" % len(DISPLAYED), "/* {displayed knob, first digit mirror, digits, kind 0 int / 1 Hz} */", "static const int k_dig[NDIGD][4] = {"]
     o += ["  {P_%s, P_DIG_%s_0, %d, %d}," % (k.upper(), k.upper(), ndig(k, kd), kd) for k, kd in DISPLAYED]
@@ -60,6 +61,30 @@ def color_of(key):
 
 def font(px): return ImageFont.truetype(FONT, px)
 
+def braid(base, S=4, P=100.0, A=5.0, c=9.2, wd=3.5, N=4):
+    """A four-strand plait along the top band (18 px): strands weave over and under, drawn in light steel with a dark outline."""
+    W = base.size[0]; lay = Image.new("RGBA", (W * S, 19 * S), (0, 0, 0, 0)); dr = ImageDraw.Draw(lay)
+    step = 0.5
+    def pos(i, x): return (x * S, (c + A * math.sin(2 * math.pi * x / P + 2 * math.pi * i / N)) * S)
+    def depth(i, x): return math.cos(2 * math.pi * x / P + 2 * math.pi * i / N)
+    xs = [k * step for k in range(int(W / step))]
+    for rank in range(N):
+        runs = {i: [] for i in range(N)}
+        for x in xs:
+            order = sorted(range(N), key=lambda i: depth(i, x))
+            runs[order[rank]].append(x)
+        for width, col in ((wd + 1.8, (86, 94, 99, 255)), (wd, (166, 174, 178, 255)), (wd * 0.38, (222, 226, 228, 255))):
+            for i in range(N):
+                xl = runs[i]
+                for x0, x1 in zip(xl, xl[1:]):
+                    if x1 - x0 > step * 1.5: continue
+                    off = -wd * 0.22 * S if width < wd * 0.5 else 0
+                    p0, p1 = pos(i, x0), pos(i, x1)
+                    dr.line([p0[0], p0[1] + off, p1[0], p1[1] + off], fill=col, width=max(1, int(width * S)))
+                    r = width * S / 2; dr.ellipse([p1[0] - r, p1[1] + off - r, p1[0] + r, p1[1] + off + r], fill=col)
+    lay = lay.resize((W, 19), Image.LANCZOS)
+    base.paste(lay, (0, 0), lay)
+
 def aluminium():
     W, H = 1280, 628
     streak = Image.effect_noise((W // 30, H), 40).resize((W, H), Image.BICUBIC)
@@ -71,8 +96,7 @@ def aluminium():
             v = (sp[x, y] - 128) * 0.09 + (fp[x, y] - 128) * 0.045 + grad
             r, g, b = px[x, y]; px[x, y] = (max(0, min(255, int(r + v))), max(0, min(255, int(g + v))), max(0, min(255, int(b + v * 1.05))))
     d = ImageDraw.Draw(base, "RGBA")
-    for i in range(0, W, 14):
-        for j, a in ((4, 150), (11, 90)): d.ellipse([i + 3, j - 1.6, i + 6.2, j + 1.6], fill=(52, 58, 62, a))
+    braid(base)
     d.line([0, 18, W, 18], fill=(60, 66, 70, 150), width=1)
     d.line([0, H - 7, W, H - 7], fill=(60, 66, 70, 70), width=2); d.line([0, H - 3, W, H - 3], fill=(60, 66, 70, 150), width=1)
     base.save(os.path.join(ROOT, "images", "aluminium.png"))
@@ -136,18 +160,64 @@ def led_strip():
         if k > 1: dr.ellipse([c - rr * .55, c - rr * .6, c - rr * .05, c - rr * .1], fill=(226, 255, 190, 255))
         im.paste(fr.resize((d, d), Image.LANCZOS), (0, k * d))
     im.save(os.path.join(ROOT, "images", "led.png"))
+    # the LED inside each ON / SOLO button (64 px): 0 off, 1-3 green (3 = hit), 4-6 red pulse; the translucent plastic goes over it
+    nl, d = LIGHT_FRAMES, 64; im = Image.new("RGBA", (d, d * nl), (0, 0, 0, 0))
+    glow_col = [(0, 0, 0), (70, 140, 60), (110, 215, 70), (170, 255, 90), (130, 30, 34), (200, 44, 48), (255, 70, 66)]
+    for k in range(nl):
+        fr = Image.new("RGBA", (d * S, d * S), (0, 0, 0, 0)); c = d * S / 2
+        ImageDraw.Draw(fr).ellipse([c - 27 * S, c - 27 * S, c + 27 * S, c + 27 * S], fill=(58, 64, 66, 255))      # unlit body
+        if k:
+            lit = Image.new("RGBA", fr.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lit); gc = glow_col[k]
+            ld.ellipse([c - 27 * S, c - 27 * S, c + 27 * S, c + 27 * S], fill=gc + (255,))
+            ld.ellipse([c - 14 * S, c - 14 * S, c + 14 * S, c + 14 * S], fill=tuple(min(255, int(v + (255 - v) * .55)) for v in gc) + (255,))
+            lit = lit.filter(ImageFilter.GaussianBlur(7 * S))
+            mask = Image.new("L", fr.size, 0); ImageDraw.Draw(mask).ellipse([c - 27 * S, c - 27 * S, c + 27 * S, c + 27 * S], fill=255)
+            fr.paste(lit, (0, 0), Image.composite(lit.getchannel("A"), Image.new("L", fr.size, 0), mask))
+        im.paste(fr.resize((d, d), Image.LANCZOS), (0, k * d))
+    im.save(os.path.join(ROOT, "images", "btn_light.png"))
 
 def push_buttons():
+    """ON / SOLO buttons: translucent smoked plastic caps drawn OVER a filmstrip LED (btn_light.png), so the whole button glows.
+    The 'on' picture only presses the cap in a little; the LED shows the state and the voice's activity."""
     for on in (False, True):
-        glow = ('<circle cx="32" cy="32" r="26" fill="#9af04a" opacity=".85" filter="url(#b)"/>'
-                '<circle cx="32" cy="32" r="17" fill="#d7ffa8" opacity=".9" filter="url(#s)"/>') if on else ''
         out("images/pbtn_%s.svg" % ("on" if on else "off"), '''<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-<defs><filter id="b" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="5"/></filter><filter id="s" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="3.5"/></filter>
-<radialGradient id="d" cx="40%%" cy="30%%" r="75%%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#f1f4f4" stop-opacity=".78"/><stop offset="1" stop-color="#cfd5d6" stop-opacity=".82"/></radialGradient></defs>
-<circle cx="32" cy="34" r="29" fill="#000" opacity=".16" filter="url(#s)"/>
-<circle cx="32" cy="32" r="29" fill="#8d9598" opacity=".9"/><circle cx="32" cy="32" r="27" fill="#e6eaeb"/>
-%s<circle cx="32" cy="32" r="25.5" fill="url(#d)" opacity="%s"/>
-<ellipse cx="25" cy="21" rx="11" ry="6.5" fill="#fff" opacity=".7" transform="rotate(-28 25 21)"/></svg>''' % (glow, ".42" if on else "1"))
+<defs><radialGradient id="p" cx="42%%" cy="34%%" r="70%%"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".6" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".30"/></radialGradient>
+<linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="#9aa3a6" stop-opacity=".5"/><stop offset="1" stop-color="#4b5256" stop-opacity=".9"/></linearGradient></defs>
+<circle cx="32" cy="32" r="29.5" fill="none" stroke="url(#r)" stroke-width="3"/>
+<circle cx="32" cy="32" r="27" fill="url(#p)"/>
+%s<ellipse cx="25" cy="20" rx="11" ry="6" fill="#fff" opacity="%s" transform="rotate(-28 25 20)"/></svg>''' % ('<circle cx="32" cy="32" r="27" fill="#000" opacity=".16"/>' if on else "", ".4" if on else ".7"))
+
+def key_svgs():
+    """Two-state keys for the choices with few options: a matte aluminium plate when off; when on, black soft-touch rubber (like the
+    knobs) with a green LED bar lit along its top edge. The legend is drawn by MPC: dark on the plate, white on the rubber."""
+    for on in (False, True):
+        if on:
+            body = ('<rect x="1.5" y="1.5" width="117" height="57" rx="7" fill="url(#f)" stroke="#000" stroke-width="1.4"/>'
+                    '<rect x="14" y="7" width="92" height="4" rx="2" fill="#92f448" opacity=".6" filter="url(#g)"/><rect x="14" y="7" width="92" height="4" rx="2" fill="#bfff8c"/>'
+                    '<rect x="4" y="4" width="112" height="52" rx="5" fill="none" stroke="#fff" stroke-opacity=".08"/>')
+            grad = ("#34383a", "#141617")
+        else:
+            body = ('<rect x="2" y="3.5" width="116" height="55" rx="7" fill="#000" opacity=".2"/>'
+                    '<rect x="1.5" y="1.5" width="117" height="55" rx="7" fill="url(#f)" stroke="#5b6266" stroke-width="1.2"/>'
+                    '<rect x="6" y="3.5" width="108" height="3" rx="1.5" fill="#fff" opacity=".55"/>'
+                    '<rect x="14" y="7" width="92" height="4" rx="2" fill="#2a3034" opacity=".35"/>')
+            grad = ("#dfe2e4", "#b6bbbe")
+        out("images/key_%s.svg" % ("on" if on else "off"), '''<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60" viewBox="0 0 120 60">
+<defs><filter id="g" x="-.2" y="-1" width="1.4" height="3.5"><feGaussianBlur stdDeviation="2.5"/></filter>
+<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>%s</svg>''' % (grad[0], grad[1], body))
+
+def field_svgs(sizes):
+    """Dropdown fields and their open-list panel, in the same black soft-touch rubber: a rounded dark plate, a fine inner line, a light chevron."""
+    for w, h in sorted(sizes):
+        out("images/field_%dx%d.svg" % (w, h), '''<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">
+<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e3234"/><stop offset=".5" stop-color="#1b1e20"/><stop offset="1" stop-color="#101213"/></linearGradient></defs>
+<rect x="1" y="1" width="%d" height="%d" rx="7" fill="url(#f)" stroke="#000" stroke-width="1.6"/>
+<rect x="3.5" y="3.5" width="%d" height="%d" rx="5" fill="none" stroke="#fff" stroke-opacity=".09"/>
+<line x1="%d" y1="9" x2="%d" y2="%d" stroke="#fff" stroke-opacity=".12"/>
+<path d="M%d %g L%d %g L%d %g" fill="none" stroke="#c8cbcd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'''
+            % (w, h, w, h, w - 2, h - 2, w - 7, h - 7, w - 44, w - 44, h - 9, w - 30, h / 2 - 3, w - 22, h / 2 + 4, w - 14, h / 2 - 3))
+    out("images/pop_panel.svg", '''<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+<rect x="1" y="1" width="198" height="198" rx="6" fill="#161a1c" stroke="#000" stroke-width="2"/><rect x="3.5" y="3.5" width="193" height="193" rx="4" fill="none" stroke="#fff" stroke-opacity=".1"/></svg>''')
 
 DW, DH, DT, CELLW, CELLH, WINH = 15, 26, 3.2, 21, 30, 38
 def seg_polys(w, h, t, gap=.7):
@@ -161,16 +231,17 @@ SEGS = ["abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abc
 def digit_strips():
     S = 4; polys = seg_polys(DW, DH, DT)
     for name, rgb in DIGIT.items():
-        im = Image.new("RGBA", (CELLW, CELLH * 21), (0, 0, 0, 0))
-        for f in range(21):
-            lit = Image.new("RGBA", (CELLW * S, CELLH * S), (0, 0, 0, 0)); dr = ImageDraw.Draw(lit)
-            if f != 10:
-                dig, dp = (f, False) if f < 10 else (f - 11, True)
-                for s in SEGS[dig]: dr.polygon([((x + 1.5) * S, (y + 2) * S) for x, y in polys[s]], fill=rgb + (255,))
-                if dp: dr.ellipse([(1.5 + DW + 1.2) * S, (2 + DH - 3.4) * S, (1.5 + DW + 4.6) * S, (2 + DH) * S], fill=rgb + (255,))
-            glow = lit.filter(ImageFilter.GaussianBlur(1.6 * S)); glow.putalpha(glow.getchannel("A").point(lambda a: int(a * .55)))
-            im.paste(Image.alpha_composite(glow, lit).resize((CELLW, CELLH), Image.LANCZOS), (0, f * CELLH))
-        im.save(os.path.join(ROOT, "images", "digits_%s.png" % name))
+        for nfr, suffix in ((21, ""), (11, "_i")):   # Hz windows: 0-9, blank, 0-9 with a point; integer windows: no point frames at all
+            im = Image.new("RGBA", (CELLW, CELLH * nfr), (0, 0, 0, 0))
+            for f in range(nfr):
+                lit = Image.new("RGBA", (CELLW * S, CELLH * S), (0, 0, 0, 0)); dr = ImageDraw.Draw(lit)
+                if f != 10:
+                    dig, dp = (f, False) if f < 10 else (f - 11, True)
+                    for sg in SEGS[dig]: dr.polygon([((x + 1.5) * S, (y + 2) * S) for x, y in polys[sg]], fill=rgb + (255,))
+                    if dp: dr.ellipse([(1.5 + DW + 1.2) * S, (2 + DH - 3.4) * S, (1.5 + DW + 4.6) * S, (2 + DH) * S], fill=rgb + (255,))
+                glow = lit.filter(ImageFilter.GaussianBlur(1.6 * S)); glow.putalpha(glow.getchannel("A").point(lambda a: int(a * .55)))
+                im.paste(Image.alpha_composite(glow, lit).resize((CELLW, CELLH), Image.LANCZOS), (0, f * CELLH))
+            im.save(os.path.join(ROOT, "images", "digits_%s%s.png" % (name, suffix)))
 
 def window_svgs():
     polys = seg_polys(DW, DH, DT)
@@ -181,10 +252,10 @@ def window_svgs():
         for i in range(n):
             ox, oy = 7 + i * CELLW + 1.5, (WINH - CELLH) / 2 + 2
             for s in polys.values(): parts.append('<polygon fill="#fff" fill-opacity=".075" points="%s"/>' % " ".join("%.1f,%.1f" % (ox + x, oy + y) for x, y in s))
-            parts.append('<circle cx="%.1f" cy="%.1f" r="1.7" fill="#fff" fill-opacity=".075"/>' % (ox + DW + 3, oy + DH - 1.5))
+            if n == 4: parts.append('<circle cx="%.1f" cy="%.1f" r="1.7" fill="#fff" fill-opacity=".075"/>' % (ox + DW + 3, oy + DH - 1.5))
         out("images/win_%d.svg" % n, '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">%s</svg>' % (w, WINH, w, WINH, "".join(parts)))
 
-CHIP_FILL = {"pink": "ec4a86", "turq": "1db4c6", "grey": GREY}
+CHIP_FILL = {"pink": CAP["pink"], "turq": CAP["turq"], "grey": GREY}
 def chip(label, kind, small=False):
     px = 15 if small else 18; h = 22 if small else 28
     w = int(font(px).getlength(label) * 1.06 + len(label) * 1.1 + (18 if small else 26))
@@ -192,7 +263,7 @@ def chip(label, kind, small=False):
     ink = AL if kind == "grey" else "ffffff"
     out(fn, '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d"><rect width="%d" height="%d" rx="%d" fill="#%s"/>'
             '<text x="%g" y="%g" text-anchor="middle" dominant-baseline="central" style="font-family:var(--font);font-weight:700;font-size:%dpx;letter-spacing:.07em;fill:#%s">%s</text></svg>'
-        % (w, h, w, h, w, h, h // 2, CHIP_FILL[kind], w / 2, h / 2 + 1, px, ink, label.replace("&", "&amp;")))
+        % (w, h, w, h, w, h, 5 if small else 6, CHIP_FILL[kind], w / 2, h / 2 + 1, px, ink, label.replace("&", "&amp;")))
     return fn, w, h
 
 def text_svg(fn, w, h, lines):
@@ -208,25 +279,26 @@ theme_line=4d5458
 theme_ink=1d2124
 theme_ink_dim=4a5256
 theme_ink_faint=7a8286
-theme_accent=1db4c6
-theme_accent_hi=1db4c6
+theme_accent=1ab9b0
+theme_accent_hi=1ab9b0
 theme_knob_face=1b1b1b
 theme_knob_ring=2e2e2e
 theme_knob_dot=f5f5f2
 theme_lcd=1c2326
-theme_seg_active=1db4c6
+theme_seg_active=1ab9b0
 theme_seg_active_tx=ffffff
 theme_seg_inactive=b4b9bb
 theme_box=c8cbcd
 art_css=griddler.css
 qlink_bounds=column
 qlink_box=slot
-label_scale=1.15
+label_scale=1.0
+scale_names=1
 focus_ring=1
 """
 
 class Page:
-    def __init__(self, name): self.name = name; self.lines = []; self.qsets = []; self.bank = None; self.deco = {}; self.rings = set()
+    def __init__(self, name): self.name = name; self.lines = []; self.qsets = []; self.bank = None; self.deco = {}; self.rings = set(); self.fields = set()
     def _s(self, when=None): return (' banks="%s"' % self.bank if self.bank else "") + (" when=%s" % when if when else "")
     def raw(self, line, when=None): self.lines.append(line + self._s(when))
     def frame(self, x, y, w, h, title, kind="grey", when=None):
@@ -237,22 +309,26 @@ class Page:
         fn, cw, ch = chip(text, kind, small=True); self.raw("art file=%s x=%d y=%d w=%d h=%d" % (fn, cx - cw // 2, cy - ch // 2, cw, ch), when)
     def dots(self, x1, y1, x2, y2, when=None): self.deco.setdefault((self.bank, when), []).append((x1, y1, x2, y2))
     def art(self, f, x, y, w, h, when=None): self.raw("art file=%s x=%d y=%d w=%d h=%d" % (f, x, y, w, h), when)
-    def knob(self, cx, cy, r, label, key, bw=0, when=None):
-        col = color_of(key)
-        self.raw('knob cx=%d cy=%d r=%d label="%s" key=%s img=images/knob_%s.svg base=images/knob_ticks.svg vs=%d ink_dim=%s%s'
-                 % (cx, cy, r, label, key, col, 8 if DIGITS else 22, AL if DIGITS else INK, " bw=%d" % bw if bw else ""), when)
+    def knob(self, cx, cy, r, label, key, bw=0, when=None, gap=44):
+        col = color_of(key); windowed = DIGITS and any(k == key for k, _ in DISPLAYED)   # no window: MPC's own value text shows
         b = 2 * r + 8 + 16                              # ring box: 8 px margin each side for the live-value line
-        if RINGS and key in MOD_TARGETS:
+        if RINGS and key in MOD_TARGETS:                # the live-value line goes first: whatever is drawn after it takes the touches
             self.raw("meter cx=%d cy=%d w=%d h=%d key=mod_%s strip=images/ring_%d.png frames=%d" % (cx, cy, b, b, key, b, RING_FRAMES), when); self.rings.add(b)
+        self.raw('knob cx=%d cy=%d r=%d label="%s" key=%s img=images/knob_%s.svg base=images/knob_ticks.svg vs=%d ink_dim=%s%s'
+                 % (cx, cy, r, label, key, col, 8 if windowed else 22, AL if windowed else INK, " bw=%d" % bw if bw else ""), when)
         if DIGITS and any(k == key for k, _ in DISPLAYED):
-            kd = next(kd for k, kd in DISPLAYED if k == key); n = ndig(key, kd); wx, wy = cx, cy + r + 44
+            kd = next(kd for k, kd in DISPLAYED if k == key); n = ndig(key, kd); wx, wy = cx, cy + r + gap
             self.art("images/win_%d.svg" % n, wx - (n * CELLW + 14) // 2, wy - WINH // 2, n * CELLW + 14, WINH, when)
             for i in range(n):
-                self.raw("meter cx=%d cy=%d w=%d h=%d key=dig_%s_%d strip=images/digits_%s.png frames=21"
-                         % (wx - n * CELLW // 2 + i * CELLW + CELLW // 2, wy, CELLW, CELLH, key, i, col), when)
-    def popup(self, cx, cy, w, h, key, chiplabel, cols=1, cw=0, when=None, kind="grey"):
-        if chiplabel: self.label(cx, cy - h // 2 - 17, chiplabel, kind, when)
-        self.raw('popup cx=%d cy=%d w=%d h=%d label="-" key=%s cols=%d%s accent=1db4c6' % (cx, cy, w, h, key, cols, " cw=%d" % cw if cw else ""), when)
+                self.raw("meter cx=%d cy=%d w=%d h=%d key=dig_%s_%d strip=images/digits_%s%s.png frames=%d"
+                         % (wx - n * CELLW // 2 + i * CELLW + CELLW // 2, wy, CELLW, CELLH, key, i, col, "" if kd else "_i", 21 if kd else 11), when)
+    def popup(self, cx, cy, w, h, key, chiplabel, groups, cw=0, kind="grey"):
+        """A dropdown: a black-rubber field (own plate, light chevron), grouped columns with a heading each in a rubber panel, white option
+        text (selected and not), the collapsed value in LED green, scrolls with the data wheel. groups = [(heading, count, kind)]."""
+        if chiplabel: self.label(cx, cy - h // 2 - 17, chiplabel, kind)
+        self.fields.add((w, h)); self.art("images/field_%dx%d.svg" % (w, h), cx - w // 2, cy - h // 2, w, h)
+        gs = ",".join("%s:%d:%s:%s:262e32:ffffff" % (t, n, CHIP_FILL[k], AL if k == "grey" else "ffffff") for t, n, k in groups)
+        self.raw('popup cx=%d cy=%d w=%d h=%d label="-" key=%s groups="%s"%s accent=%s wheel=1 field=none img=images/pop_panel.svg' % (cx, cy, w, h, key, gs, " cw=%d" % cw if cw else "", LEDGREEN))
     def toggle(self, cx, cy, label, key):
         self.raw('toggle cx=%d cy=%d label="%s" key=%s img=images/pbtn_off.svg img_on=images/pbtn_on.svg w=64 h=64' % (cx, cy, label, key))
     def led(self, cx, cy, key): self.raw("meter cx=%d cy=%d w=30 h=30 key=%s strip=images/led.png frames=4" % (cx, cy, key))
@@ -279,70 +355,80 @@ CY1, CY2 = 214, 520
 
 def build_pages():
     P = []
+    NS = len(VOICES)
+    MY1, MY2 = 226, 534   # the MAP page's rows of knobs: lower in their boxes than CY1/CY2, for more air under the labels
     p = Page("MAP")
     p.frame(10, Y1, 352, H1, "MAP")
-    for cx, k, l in zip(row_xs(10, 352, 3), ["map_x", "map_y", "chaos"], ["MAP X", "MAP Y", "CHAOS"]): p.knob(cx, CY1, R_BIG, l, k, bw=108)
+    for cx, k, l in zip(row_xs(10, 352, 3), ["map_x", "map_y", "chaos"], ["X", "Y", "CHAOS"]): p.knob(cx, MY1, R_BIG, l, k, bw=108, gap=52)
     p.frame(372, Y1, 590, H1, "FILL", "turq")
-    for cx, v in zip(row_xs(372, 590, 5), VOICES):
-        p.knob(cx, CY1, R_BIG, v + " FILL", L(v) + "_fill", bw=108); p.dots(cx, CY1 + R_BIG + 70, cx, CY1 + R_BIG + 98); p.led(cx, CY1 + R_BIG + 112, "led_" + L(v))
+    for cx, v in zip(row_xs(372, 590, NS), VOICES):
+        p.knob(cx, MY1, R_BIG, v, L(v) + "_fill", bw=108, gap=52); p.dots(cx, MY1 + R_BIG + 56, cx, MY1 + R_BIG + 80); p.led(cx, MY1 + R_BIG + 98, "led_" + L(v))
     p.frame(972, Y1, 298, H1, "MODE")
-    p.popup(1121, 252, 240, 44, "mode", "MODE")
-    p.frame(10, Y2, 352, H2, "FEEL", "pink"); p.popup(100, CY2 - 20, 150, 40, "swing", "SWING", cols=1)
-    p.knob(268, CY2, R_BIG, "SWING AMT", "swing_amt", bw=108)
+    p.raw('enum_v cx=1121 cy=252 label="" key=mode sw=190 sh=50 img=images/key_off.svg img_on=images/key_on.svg')
+    p.frame(10, Y2, 352, H2, "SWING", "pink"); p.raw('enum_v cx=108 cy=%d label="" key=swing sw=140 sh=40 img=images/key_off.svg img_on=images/key_on.svg' % (MY2 + 22))
+    p.knob(268, MY2, R_BIG, "AMOUNT", "swing_amt", bw=108, gap=52)
     p.frame(372, Y2, 590, H2, "PROBABILITY", "turq")
-    for cx, v in zip(row_xs(372, 590, 5), VOICES): p.knob(cx, CY2, R_BIG, v + " PROB", "prob_" + L(v), bw=108)
+    for cx, v in zip(row_xs(372, 590, NS), VOICES): p.knob(cx, MY2, R_BIG, v, "prob_" + L(v), bw=108, gap=52)
     p.frame(972, Y2, 298, H2, "VELOCITY", "turq")
-    for cx, k, l in zip(row_xs(972, 298, 2), ["accent_vel", "normal_vel"], ["ACCENT", "NORMAL"]): p.knob(cx, CY2, R_BIG, l, k, bw=108)
-    p.qlinks([["map_x", "map_y", "chaos"], ["bd_fill", "sd_fill", "hh_fill", "oh_fill"], ["cp_fill", "mode", "swing", "swing_amt"], ["prob_bd", "prob_sd", "accent_vel", "normal_vel"]])
+    for cx, k, l in zip(row_xs(972, 298, 2), ["accent_vel", "normal_vel"], ["ACCENT", "NORMAL"]): p.knob(cx, MY2, R_BIG, l, k, bw=108, gap=52)
+    p.qlinks([["map_x", "map_y", "chaos", "mode"], ["bd_fill", "sd_fill", "hh_fill", "oh_fill"], ["prob_bd", "prob_sd", "prob_hh", "prob_oh"], ["accent_vel", "normal_vel", "swing", "swing_amt"]])
     P.append(p)
     p = Page("VOICES")
+    cwid = (1260 - 3 * 10) // NS
     for i, v in enumerate(VOICES):
-        x = 10 + 253 * i; cx = x + 122; l = L(v)
-        p.frame(x, Y1, 244, 590, v, "grey")
-        p.toggle(x + 62, 200, "ON", "on_" + l); p.toggle(x + 182, 200, "SOLO", "solo_" + l)
-        for cy, lab, key in ((312, " VEL", "vel_"), (452, " GATE", "gate_"), (592, " PUSH", "push_")): p.knob(cx, cy, R_SMALL, v + lab, key + l, bw=108)
-    p.qlinks([["vel_" + L(v) for v in VOICES[:4]], ["gate_" + L(v) for v in VOICES[:4]], ["push_" + L(v) for v in VOICES[:4]], ["on_" + L(v) for v in VOICES[:4]]])
+        x = 10 + (cwid + 10) * i; cx = x + cwid // 2; l = L(v)
+        p.frame(x, Y1, cwid, 590, v, "grey")
+        for dx, nm, kk, lk in ((cwid // 2 - 69, "ON", "on_", "lon_"), (cwid // 2 + 69, "SOLO", "solo_", "lso_")):
+            p.raw("meter cx=%d cy=200 w=64 h=64 key=%s strip=images/btn_light.png frames=%d" % (x + dx, lk + l, LIGHT_FRAMES))   # the LED inside the button (first: the button takes the touches)
+            p.toggle(x + dx, 200, nm, kk + l)
+        for cy, lab, key in ((312, "VEL", "vel_"), (452, "GATE", "gate_"), (592, "PUSH", "push_")): p.knob(cx, cy, R_SMALL, lab, key + l, bw=108)
+    p.qlinks([["vel_" + L(v) for v in VOICES], ["gate_" + L(v) for v in VOICES], ["push_" + L(v) for v in VOICES], ["on_" + L(v) for v in VOICES]])
     P.append(p)
     p = Page("RHYTHM")
     p.frame(10, Y1, 1260, H1, "EUCLIDEAN LENGTH  (steps)", "pink")
-    for cx, v in zip(row_xs(10, 1260, 5), VOICES): p.knob(cx, CY1, R_BIG, v, "len_" + L(v), bw=130)
+    for cx, v in zip(row_xs(10, 1260, NS), VOICES): p.knob(cx, CY1, R_BIG, v, "len_" + L(v), bw=130)
     p.frame(10, Y2, 1260, H2, "VOICE ROTATE", "grey")
-    for cx, v in zip(row_xs(10, 1260, 5), VOICES): p.knob(cx, CY2, R_BIG, v, "rot_" + L(v), bw=130)
-    p.qlinks([["len_" + L(v) for v in VOICES[:4]], ["rot_" + L(v) for v in VOICES[:4]], ["len_cp", "rot_cp"]])
+    for cx, v in zip(row_xs(10, 1260, NS), VOICES): p.knob(cx, CY2, R_BIG, v, "rot_" + L(v), bw=130)
+    p.qlinks([["len_" + L(v) for v in VOICES], ["rot_" + L(v) for v in VOICES]])
     P.append(p)
     p = Page("LFO")
+    dest_groups = [("OFF", 1, "grey")] + [(h, len(items), {"MAP": "grey", "FILL": "turq", "PROBABILITY": "turq", "VELOCITY": "turq"}.get(h, "pink")) for h, items in DEST_GROUPS]
+    div_groups = [("BARS", 4, "grey"), ("STRAIGHT", 4, "turq"), ("TRIPLET", 4, "pink"), ("DOTTED", 4, "grey")]
+    # LFO row: six parts spread with equal gaps between their edges (knob half-widths include the tick ring)
+    HW = [52, 85, 50, 52, 90, 105]
+    gap = (1180 - 2 * sum(HW)) / 5.0; XS = []; xe = 50
+    for hw in HW: XS.append(int(round(xe + hw))); xe += 2 * hw + gap
     for pg in range(NLFO // 2):
         p.bank = "LFO %d-%d" % (pg * 2 + 1, pg * 2 + 2); cols = []
         for j in range(2):
-            n = pg * 2 + j + 1; y = (Y1, Y2)[j]; h = (H1, H2)[j]; pre = "lfo%d_" % n; cy = y + 106; fy = y + 138
+            n = pg * 2 + j + 1; y = (Y1, Y2)[j]; h = (H1, H2)[j]; pre = "lfo%d_" % n; fy = y + 138; cy = fy
             p.frame(10, y, 1260, h, "LFO %d" % n, "grey")
-            p.knob(105, cy, R_BIG, "DEPTH", pre + "depth", bw=130)
-            p.popup(300, fy, 180, 40, pre + "wave", "WAVE", cols=3)
-            p.popup(510, fy, 140, 40, pre + "sync", "CLOCK", cols=1, kind="pink")
-            p.dots(392, fy, 438, fy); p.dots(582, fy, 650, fy)
-            p.popup(740, fy, 200, 40, pre + "div", "SYNC DIVISION", cols=4, cw=150, when="%ssync:SYNC" % pre)
-            p.knob(740, cy, R_BIG, "RATE Hz", pre + "rate", bw=130, when="%ssync:FREE" % pre)
-            p.popup(960, fy, 200, 40, pre + "grp", "TARGET", cols=2, kind="turq")
-            for gi, (g, names) in enumerate(ITEMSETS, start=1):
-                p.popup(1160, fy, 200, 40, pre + "i_" + g, "ITEM", cols=2 if len(names) > 3 else 1, when="%sgrp:%s" % (pre, GROUPS[gi]))
-            cols += [[pre + "depth", pre + "rate", pre + "wave", pre + "sync"], [pre + "div", pre + "grp"]]
+            p.knob(XS[0], cy, R_BIG, "DEPTH", pre + "depth", bw=130)
+            p.popup(XS[1], fy, 170, 40, pre + "wave", "WAVE", [("WAVE", 6, "grey")], cw=170)
+            p.label(XS[2], fy - 37, "CLOCK", "pink"); p.raw('enum_v cx=%d cy=%d label="" key=%ssync sw=100 sh=36 img=images/key_off.svg img_on=images/key_on.svg' % (XS[2], fy + 18, pre))
+            p.knob(XS[3], cy, R_BIG, "RATE Hz", pre + "rate", bw=130)
+            p.popup(XS[4], fy, 180, 40, pre + "div", "SYNC DIVISION", div_groups, cw=180)
+            p.popup(XS[5], fy, 210, 40, pre + "dest", "TARGET", dest_groups, cw=118, kind="turq")
+            for a, b in zip(range(5), range(1, 6)):   # one dotted link per gap, centred in it with equal padding
+                mid = (XS[a] + HW[a] + XS[b] - HW[b]) / 2; p.dots(int(mid - 19.2), fy, int(mid + 19.2 + 0.5), fy)
+            cols += [[pre + "depth", pre + "rate", pre + "wave", pre + "sync"], [pre + "div", pre + "dest"]]
         p.qlinks(cols, p.bank)
     p.bank = None; P.append(p)
     p = Page("SETUP")
     p.frame(10, Y1, 800, H1, "NOTE NUMBERS")
-    for cx, v in zip(row_xs(10, 800, 5), VOICES): p.knob(cx, CY1, R_BIG, v + " NOTE", L(v) + "_note", bw=130)
+    for cx, v in zip(row_xs(10, 800, NS), VOICES): p.knob(cx, CY1, R_BIG, v, L(v) + "_note", bw=130)
     p.frame(820, Y1, 450, H1, "MIDI")
     p.knob(930, CY1, R_BIG, "CHANNEL", "channel", bw=130)
     p.label(1110, 183, "RESOLUTION", "grey"); p.raw('enum_h cx=1110 cy=224 label="-" key=resolution sw=90 sh=40')
     p.frame(10, Y2, 620, H2, "SETUP"); p.art("images/setup.svg", 10, Y2, 620, H2)
     p.frame(640, Y2, 630, H2, "THANK YOU"); p.art("images/about.svg", 640, Y2, 630, H2)
-    p.qlinks([[L(v) + "_note" for v in VOICES[:4]], ["cp_note", "channel", "resolution"]])
+    p.qlinks([[L(v) + "_note" for v in VOICES], ["channel", "resolution"]])
     P.append(p)
     return P
 
 def write_assets(pages):
-    aluminium(); knob_svgs(); led_strip(); push_buttons(); digit_strips(); window_svgs()
-    ring_strips({s for pg in pages for s in pg.rings})
+    aluminium(); key_svgs(); knob_svgs(); led_strip(); push_buttons(); digit_strips(); window_svgs()
+    ring_strips({s for pg in pages for s in pg.rings}); field_svgs({s for pg in pages for s in pg.fields})
     ink, dim = "#" + INK, "#3d464a"
     text_svg("images/setup.svg", 620, H2, [(34, 98, 21, 700, "#1db4c6", "PLAYS OTHER TRACKS"),
         (34, 138, 19, 600, ink, "1  PREFERENCES > MIDI: TRACK ON FOR GRIDDLER MIDI OUT"),

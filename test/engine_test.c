@@ -48,14 +48,14 @@ int main(void) {
   char b[16];
   static host_api_v1_t host; host.get_bpm = h_bpm; host.get_beat_position = h_beat; move_midi_fx_init(&host);
   printf("params: %d (mirrors: %d)\n", P_COUNT, NMOD);
-  for (int i = 0; i < NMOD; ++i) CHECK(k_params[k_mod_map[i][0]].max == k_params[k_mod_map[i][1]].max, "mirror range %d", i);
+  for (int i = 0; i < NMOD; ++i) CHECK(k_params[k_mod_map[i][0]].max == 71, "mirror range %d", i);
 
   void *g = fresh(); P(g, "bd_fill", "255"); run(g, 4, 0);
-  int bd = count_on(36); CHECK(bd > 4, "default BD plays (%d)", bd); CHECK(count_on(46) == 0 && count_on(39) == 0, "OH/CP silent by default");
+  int bd = count_on(36); CHECK(bd > 4, "default BD plays (%d)", bd); CHECK(count_on(46) == 0, "OH silent by default");
   CHECK(count_on(36) == count_off(36), "every on has an off (%d/%d)", count_on(36), count_off(36)); free(g);
 
-  g = fresh(); P(g, "oh_fill", "255"); P(g, "cp_fill", "255"); run(g, 4, 0);
-  CHECK(count_on(46) > 0 && count_on(39) > 0, "OH %d CP %d play when filled", count_on(46), count_on(39)); free(g);
+  g = fresh(); P(g, "oh_fill", "255"); run(g, 4, 0);
+  CHECK(count_on(46) > 0, "OH %d plays when filled", count_on(46)); free(g);
 
   g = fresh(); P(g, "on_bd", "OFF"); P(g, "bd_fill", "255"); run(g, 2, 0); CHECK(count_on(36) == 0, "voice OFF"); free(g);
   g = fresh(); P(g, "bd_fill", "255"); P(g, "sd_fill", "255"); P(g, "solo_sd", "SOLO"); run(g, 2, 0);
@@ -82,22 +82,22 @@ int main(void) {
   CHECK(gap > plain + 2000 && gap2 < plain - 2000, "swing 100%%: long-short (%.0f, %.0f vs %.0f straight)", gap, gap2, plain); free(g);
 
   /* LFO: sync sine on MAP X, depth full -> mirror sweeps */
-  g = fresh(); P(g, "lfo1_grp", "MAP"); P(g, "lfo1_depth", "255"); P(g, "lfo1_sync", "SYNC"); P(g, "lfo1_div", "1 BAR");
+  g = fresh(); P(g, "lfo1_dest", "MAP X"); P(g, "lfo1_depth", "255"); P(g, "lfo1_sync", "SYNC"); P(g, "lfo1_div", "1 BAR");
   mapmin = 999; mapmax = -1; run(g, 2, hook_range);
-  CHECK(mapmax - mapmin > 150, "sync LFO sweeps map_x mirror (%d..%d)", mapmin, mapmax); free(g);
-  g = fresh(); P(g, "lfo1_grp", "MAP"); P(g, "lfo1_depth", "255"); P(g, "lfo1_sync", "FREE"); P(g, "lfo1_rate", "200");
+  CHECK(mapmax - mapmin > 55, "sync LFO sweeps map_x mirror (%d..%d)", mapmin, mapmax); free(g);
+  g = fresh(); P(g, "lfo1_dest", "MAP X"); P(g, "lfo1_depth", "255"); P(g, "lfo1_sync", "FREE"); P(g, "lfo1_rate", "200");
   mapmin = 999; mapmax = -1; run(g, 2, hook_range);
-  CHECK(mapmax - mapmin > 100, "free LFO sweeps (%d..%d)", mapmin, mapmax); free(g);
-  g = fresh(); mapmin = 999; mapmax = -1; run(g, 1, hook_range); CHECK(mapmin == 128 && mapmax == 128, "no LFO: mirror == knob"); 
+  CHECK(mapmax - mapmin > 40, "free LFO sweeps (%d..%d)", mapmin, mapmax); free(g);
+  g = fresh(); mapmin = 999; mapmax = -1; run(g, 1, hook_range); CHECK(mapmin == 36 && mapmax == 36, "no LFO: mirror == knob"); 
   get_param(g, "map_x", b, 16); CHECK(atoi(b) == 128, "knob itself untouched"); free(g);
   static const char *const wv[6] = {"SIN","TRI","UP","DOWN","SQR","RND"};
   for (int w = 0; w < 6; ++w) { g = fresh(); P(g, "lfo1_wave", wv[w]);
-    P(g, "lfo1_grp", "MAP"); P(g, "lfo1_depth", "255"); P(g, "lfo1_sync", "SYNC"); P(g, "lfo1_div", "1/2"); mapmin = 999; mapmax = -1; run(g, 2, hook_range);
-    CHECK(mapmax - mapmin > 20, "wave %d moves (%d..%d)", w, mapmin, mapmax); free(g); }
+    P(g, "lfo1_dest", "MAP X"); P(g, "lfo1_depth", "255"); P(g, "lfo1_sync", "SYNC"); P(g, "lfo1_div", "1/2"); mapmin = 999; mapmax = -1; run(g, 2, hook_range);
+    CHECK(mapmax - mapmin > 6, "wave %d moves (%d..%d)", w, mapmin, mapmax); free(g); }
 
   /* display_rev: constant without LFOs, changes while one moves a value */
   g = fresh(); P(g, "bd_fill", "0"); P(g, "sd_fill", "0"); P(g, "hh_fill", "0"); run(g, 1, 0); get_param(g, "display_rev", b, 16); { int r0 = atoi(b); run(g, 1, 0); get_param(g, "display_rev", b, 16); CHECK(atoi(b) == r0, "rev steady without LFO"); } free(g);
-  g = fresh(); P(g, "lfo1_grp", "MAP"); P(g, "lfo1_depth", "255"); P(g, "lfo1_sync", "SYNC"); P(g, "lfo1_div", "1 BAR"); run(g, 2, 0);
+  g = fresh(); P(g, "lfo1_dest", "MAP X"); P(g, "lfo1_depth", "255"); P(g, "lfo1_sync", "SYNC"); P(g, "lfo1_div", "1 BAR"); run(g, 2, 0);
   get_param(g, "display_rev", b, 16); CHECK(atoi(b) > 5, "rev advances with an LFO (%s)", b); free(g);
 
   /* LED lights on a note, holds ~120 ms, fades */
@@ -116,10 +116,27 @@ int main(void) {
   P(g, "lfo1_rate", "255"); get_param(g, "dig_lfo1_rate_0", b, 16); d0 = atoi(b); get_param(g, "dig_lfo1_rate_1", b, 16); CHECK(d0 == 1 && atoi(b) == 0, "1000 Hz (%d %s)", d0, b);
   CHECK(fabs(rate_hz(0) - 1.0 / 60) < 1e-4 && fabs(rate_hz(255) - 1000) < 0.5, "rate 1/min..1kHz"); free(g);
   /* per-group ITEM: only the chosen destination moves */
-  g = fresh(); P(g, "lfo1_grp", "FILL"); P(g, "lfo1_i_fill", "OH FILL"); P(g, "lfo1_depth", "255"); P(g, "lfo1_sync", "SYNC"); P(g, "lfo1_div", "1 BAR"); P(g, "oh_fill", "128");
-  { int lo = 999, hi = -1; for (int k = 0; k < 40; ++k) { g_run = 1; g_ppq = k * 0.1; uint8_t o[16][3]; int l[16]; uint8_t m = 0xFA; process_midi(g, &m, 1, o, l, 16); m = 0xF8; ((grid_t *)g)->tick = 0; process_midi(g, &m, 1, o, l, 16);
-      get_param(g, "mod_oh_fill", b, 16); int v = atoi(b); if (v < lo) lo = v; if (v > hi) hi = v; get_param(g, "mod_bd_fill", b, 16); CHECK(atoi(b) == 128, "other fills untouched"); }
-    CHECK(hi - lo > 100, "LFO moves only the chosen item (%d..%d)", lo, hi); g_run = 0; } free(g);
+  g = fresh(); P(g, "lfo1_dest", "OH FILL"); P(g, "lfo1_depth", "255"); P(g, "lfo1_sync", "SYNC"); P(g, "lfo1_div", "1 BAR"); P(g, "oh_fill", "128");
+  { int lo = 999, hi = -1; for (int k = 0; k < 40; ++k) { g_run = 1; g_ppq = k * 0.1; uint8_t o[16][3]; int l[16]; uint8_t m = 0xFA; process_midi(g, &m, 1, o, l, 16); m = 0xF8; ((grid_t *)g)->tick = 0; process_midi(g, &m, 1, o, l, 16); tick(g, 2000, 44100, o, l, 16);
+      get_param(g, "mod_oh_fill", b, 16); int v = atoi(b); if (v < lo) lo = v; if (v > hi) hi = v; get_param(g, "mod_bd_fill", b, 16); CHECK(atoi(b) == 36, "other fills untouched"); }
+    CHECK(hi - lo > 40, "LFO moves only the chosen item (%d..%d)", lo, hi); g_run = 0; } free(g);
+
+  /* full depth reaches the whole range: BD fill 0 + sine sweeps up to the top */
+  g = fresh(); P(g, "lfo1_dest", "BD FILL"); P(g, "bd_fill", "0"); P(g, "lfo1_depth", "255"); P(g, "lfo1_sync", "SYNC"); P(g, "lfo1_div", "1 BAR");
+  { int hi = 0; for (int k = 0; k < 120; ++k) { g_run = 1; g_ppq = k * 0.04; uint8_t o[16][3]; int l[16]; tick(g, 2000, 44100, o, l, 16); get_param(g, "mod_bd_fill", b, 16); if (atoi(b) > hi) hi = atoi(b); }
+    CHECK(hi >= 69, "sine at full depth reaches the top (%d of 71)", hi); g_run = 0; } free(g);
+  /* solo turns the voice on; turning a voice off clears its solo */
+  g = fresh(); P(g, "on_sd", "OFF"); P(g, "solo_sd", "SOLO"); get_param(g, "on_sd", b, 16); CHECK(!strcmp(b, "ON"), "solo turns the voice on (%s)", b);
+  P(g, "on_sd", "OFF"); get_param(g, "solo_sd", b, 16); CHECK(!strcmp(b, "OFF"), "off clears solo (%s)", b); free(g);
+  /* lights: others pulse red while a solo is active, the soloed voice is green */
+  g = fresh(); { uint8_t o[16][3]; int l[16]; tick(g, 128, 44100, o, l, 16); get_param(g, "lon_bd", b, 16); CHECK(atoi(b) >= 1 && atoi(b) <= 3, "ON light green (%s)", b);
+    P(g, "solo_hh", "SOLO"); int red = 0, seen[8] = {0}; for (int k = 0; k < 800; ++k) { tick(g, 128, 44100, o, l, 16); get_param(g, "lon_bd", b, 16); int v = atoi(b); if (v >= 4) red = 1; seen[v]++; }
+    CHECK(red, "ON voices pulse red during a solo"); CHECK(seen[4] && seen[6], "red pulse moves through its levels");
+    get_param(g, "lon_hh", b, 16); CHECK(atoi(b) >= 1 && atoi(b) <= 3, "soloed voice is green (%s)", b); get_param(g, "lso_hh", b, 16); CHECK(atoi(b) >= 1 && atoi(b) <= 3, "SOLO light (%s)", b);
+    get_param(g, "lso_bd", b, 16); CHECK(atoi(b) == 0, "SOLO light off elsewhere");
+    P(g, "solo_hh", "OFF"); tick(g, 128, 44100, o, l, 16); get_param(g, "lon_bd", b, 16); CHECK(atoi(b) <= 3, "red stops with the solo (%s)", b); } free(g);
+  /* integer digit windows never use a decimal-point frame */
+  CHECK(k_params[P_DIG_MAP_X_0].max == 10, "integer digits have no decimal frames");
 
   /* state round trip, mirrors not saved */
   g = fresh(); P(g, "bd_fill", "200"); P(g, "lfo3_div", "1/8 TRIPLET"); char st[8192]; int n = get_param(g, "state", st, sizeof st);
