@@ -1,3 +1,9 @@
+# Build a DRAFT release (tag v<version>) with mpc-vst-plugins' shared workflow: Actions -> "Release (draft)" -> Run
+# workflow. Then install that draft's zip on a device, smoke-test it and publish the draft (mpc-vst-plugins
+# docs/RELEASING.md). dry_run builds the zip and skin previews as run artifacts only.
+# The tools come from saustin2010/mpc-vst-plugins (sd88me's repo plus changes offered to it) until they're merged there:
+# then point uses: and tools_ref at sd88me/mpc-vst-plugins and drop tools_repo.
+# Griddler by Acid Island (GPL-3.0), based on Drum Map and Grids.
 name: Release (draft)
 
 on:
@@ -25,7 +31,7 @@ jobs:
       build: bash "$MPC_VST/tools/build_port.sh" vst.json
       host_test: '"$MPC_VST/tools/test_port.sh" vst.json'
       plugin_id: griddler
-            extra: LICENSE:LICENSE release-extra/plugin.json:plugin.json
+      extra: LICENSE:LICENSE release-extra/plugin.json:plugin.json
       license: GPL-3.0-only
-      about: "Griddler: a five-voice topographic drum sequencer with LFOs, from Émilie Gillet's open-source Grids."
+      about: "Griddler: a four-voice topographic drum sequencer with LFOs, from Émilie Gillet's open-source Grids."
       dry_run: ${{ inputs.dry_run }}
