@@ -1,9 +1,0 @@
-/* Griddler look: matte aluminium, dark ink, coloured chips. Titillium Web is MPC's own live-text font. */
-:root { --title-size: 22px; --label-size: 20px; --seg-size: 18px; --button-size: 18px; --radius: 6px; --sheen: 0.0; }
-.frame-border { fill: none; stroke: var(--line); stroke-opacity: .5; stroke-width: 1.6; rx: 8px; }
-.frame-title, .frame-rule { display: none; }
-.text { fill: var(--ink) !important; letter-spacing: 0.06em; font-weight: 700; }
-.box-label { fill: var(--ink); letter-spacing: 0.1em; font-weight: 700; }
-.seg-tx { letter-spacing: 0.04em; font-weight: 700; }
-.arrow-bg { fill: var(--panel); }
-.arrow, .dot-arrow { fill: var(--accent); }
