@@ -25,6 +25,7 @@ jobs:
       build: bash "$MPC_VST/tools/build_port.sh" vst.json
       host_test: '"$MPC_VST/tools/test_port.sh" vst.json'
       plugin_id: griddler
+            extra: LICENSE:LICENSE release-extra/plugin.json:plugin.json
       license: GPL-3.0-only
       about: "Griddler: a five-voice topographic drum sequencer with LFOs, from Émilie Gillet's open-source Grids."
       dry_run: ${{ inputs.dry_run }}
