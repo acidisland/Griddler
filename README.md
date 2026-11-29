@@ -63,11 +63,11 @@ Plugin build and the host test need the tools from [saustin2010/mpc-vst-plugins]
 bash "$MPC_VST/tools/build_port.sh" vst.json
 bash "$MPC_VST/tools/test_port.sh" vst.json
 ```
-The skin step has been run with the real tools (`gen_vst.py` with the browser renderer, then `studio.py preview`): no warnings. **Not yet done**: the ARM build of the plugin itself (`build_port.sh` needs Docker), the wrapper's host test (`test_port.sh`) and any check on a device.
+Releases are built by the **Release (draft)** GitHub Actions workflow (`.github/workflows/release.yml`), which runs the pinned tools above (ARM build, skin, installer) and attaches the zip with `plugin.json`, `mpc-plugin.json`, `LICENSE` and the installers. Run on an MPC One (OS 3.10.1): see `tested.json`. The complete source of each release is this repository at its tag.
 
 ## Credits
 
-- Engine: Émilie Gillet's **Grids** (Mutable Instruments), GPL-3.0.
+- Engine: Émilie Gillet's **Grids** (Mutable Instruments), Copyright 2011-2012 Émilie Gillet, GPL-3.0-or-later. Griddler is a modified version of it and is released under GPL-3.0 (see `LICENSE` and `UPSTREAM`).
 - Panel look is inspired by the Mutable Instruments Elements panel (graphic design by Hannes Pasqualini). The patterns here are drawn from scratch; this plugin is not made or endorsed by Mutable Instruments.
 - Built with the MPC plugin tools from [saustin2010/mpc-vst-plugins](https://github.com/saustin2010/mpc-vst-plugins) (fork of sd88me's).
 
