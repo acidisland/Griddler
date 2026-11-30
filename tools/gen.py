@@ -52,7 +52,7 @@ def params_json():
         else: d.update({"min": lo, "max": hi})
         d["default"] = df
         if not options: d["display"] = "int"
-        if not options and hi - lo >= 150: d["nudge_pct"] = 2   # a 0-255 knob: a wheel click or slow Q-Link event is one step (the framework's host test expects it)
+        if not options and hi - lo >= 100 and not key.startswith(("mod_", "dig_", "led_", "lon_", "lso_", "nm_")): d["nudge_pct"] = 3   # a 0-255 knob: a wheel click or slow Q-Link event is one step (the framework's host test expects it)
         res.append(d)
     return json.dumps({"name": "Griddler", "params": res}, indent=1) + "\n"
 
@@ -747,7 +747,7 @@ def build_pages():
             n = pg * 2 + j + 1; y = (Y1, Y2)[j]; h = (H1, H2)[j]; pre = "lfo%d_" % n; fy = y + 138; cy = fy
             p.frame(10, y, 1260, h, "LFO %d" % n, "grey")
             p.knob(XS[0], cy, R_BIG, "DEPTH", pre + "depth", bw=130)
-            p.popup(XS[1], fy, 170, 40, pre + "wave", "WAVE", [("WAVE", 6, "grey")], cw=170)
+            p.popup(XS[1], fy, 170, 40, pre + "wave", "WAVE", [("WAVE", len(WAVES), "grey")], cw=170)
             p.label(XS[2], fy - 37, "CLOCK", "pink"); p.raw('enum_v cx=%d cy=%d label="" key=%ssync sw=100 sh=36 img=images/key_off.svg img_on=images/key_on.svg' % (XS[2], fy + 18, pre))
             p.knob(XS[3], cy, R_BIG, "Hz", pre + "rate", bw=130)
             p.popup(XS[4], fy, 180, 40, pre + "div", "SYNC DIVISION", div_groups, cw=180)

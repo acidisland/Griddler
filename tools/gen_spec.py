@@ -1,7 +1,7 @@
 """Griddler parameter spec (single source). Imported by gen.py. Parameter ORDER is the VST index: only append."""
 VOICES = ["BD", "SD", "HH", "OH"]
 NLFO = 4
-WAVES = ["SIN", "TRI", "UP", "DOWN", "SQR", "RND"]
+WAVES = ["SIN", "TRI", "UP", "DOWN", "SQR", "S+H", "SMOOTH RND"]   # S+H and SMOOTH are random: a new value each cycle, held or glided to
 DIVS = ["8 BARS", "4 BARS", "2 BARS", "1 BAR", "1/2", "1/4", "1/8", "1/16",
         "1/2 TRIPLET", "1/4 TRIPLET", "1/8 TRIPLET", "1/16 TRIPLET", "1/2 DOTTED", "1/4 DOTTED", "1/8 DOTTED", "1/16 DOTTED"]
 # ONE destination list per LFO, grouped (adjacent parameters sit together in the dropdown): OFF, then MAP, FILL, PROBABILITY,

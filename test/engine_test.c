@@ -90,8 +90,8 @@ int main(void) {
   CHECK(mapmax - mapmin > 67, "free LFO sweeps (%d..%d)", mapmin, mapmax); free(g);
   g = fresh(); mapmin = 999; mapmax = -1; run(g, 1, hook_range); CHECK(mapmin == 60 && mapmax == 60, "no LFO: mirror == knob"); 
   get_param(g, "map_x", b, 16); CHECK(atoi(b) == 128, "knob itself untouched"); free(g);
-  static const char *const wv[6] = {"SIN","TRI","UP","DOWN","SQR","RND"};
-  for (int w = 0; w < 6; ++w) { g = fresh(); P(g, "lfo1_wave", wv[w]);
+  static const char *const wv[7] = {"SIN","TRI","UP","DOWN","SQR","S+H","SMOOTH RND"};
+  for (int w = 0; w < 7; ++w) { g = fresh(); P(g, "lfo1_wave", wv[w]);
     P(g, "lfo1_dest", "MAP X"); P(g, "lfo1_depth", "255"); P(g, "lfo1_sync", "SYNC"); P(g, "lfo1_div", "1/2"); mapmin = 999; mapmax = -1; run(g, 2, hook_range);
     CHECK(mapmax - mapmin > 10, "wave %d moves (%d..%d)", w, mapmin, mapmax); free(g); }
 

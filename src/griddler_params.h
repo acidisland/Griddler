@@ -6,7 +6,7 @@ static const char *const k_opts1[] = {"1/16", "1/32"};
 static const char *const k_opts2[] = {"LIGHT", "MEDIUM", "HEAVY"};
 static const char *const k_opts3[] = {"OFF", "ON"};
 static const char *const k_opts4[] = {"OFF", "SOLO"};
-static const char *const k_opts5[] = {"SIN", "TRI", "UP", "DOWN", "SQR", "RND"};
+static const char *const k_opts5[] = {"SIN", "TRI", "UP", "DOWN", "SQR", "S+H", "SMOOTH RND"};
 static const char *const k_opts6[] = {"FREE", "SYNC"};
 static const char *const k_opts7[] = {"8 BARS", "4 BARS", "2 BARS", "1 BAR", "1/2", "1/4", "1/8", "1/16", "1/2 TRIPLET", "1/4 TRIPLET", "1/8 TRIPLET", "1/16 TRIPLET", "1/2 DOTTED", "1/4 DOTTED", "1/8 DOTTED", "1/16 DOTTED"};
 static const char *const k_opts8[] = {"OFF", "MAP X", "MAP Y", "CHAOS", "BD FILL", "SD FILL", "HH FILL", "OH FILL", "BD PROB", "SD PROB", "HH PROB", "OH PROB", "BD VEL", "SD VEL", "HH VEL", "OH VEL", "BD GATE", "SD GATE", "HH GATE", "OH GATE", "BD LEN", "SD LEN", "HH LEN", "OH LEN", "BD ROT", "SD ROT", "HH ROT", "OH ROT"};
@@ -247,25 +247,25 @@ static const param_t k_params[P_COUNT] = {
   {"push_sd", 0, 16, 0, 0},
   {"push_hh", 0, 16, 0, 0},
   {"push_oh", 0, 16, 0, 0},
-  {"lfo1_wave", 0, 5, 0, k_opts5},
+  {"lfo1_wave", 0, 6, 0, k_opts5},
   {"lfo1_sync", 0, 1, 1, k_opts6},
   {"lfo1_rate", 0, 255, 128, 0},
   {"lfo1_div", 0, 15, 7, k_opts7},
   {"lfo1_depth", 0, 255, 0, 0},
   {"lfo1_dest", 0, 27, 0, k_opts8},
-  {"lfo2_wave", 0, 5, 0, k_opts5},
+  {"lfo2_wave", 0, 6, 0, k_opts5},
   {"lfo2_sync", 0, 1, 1, k_opts6},
   {"lfo2_rate", 0, 255, 128, 0},
   {"lfo2_div", 0, 15, 7, k_opts7},
   {"lfo2_depth", 0, 255, 0, 0},
   {"lfo2_dest", 0, 27, 0, k_opts8},
-  {"lfo3_wave", 0, 5, 0, k_opts5},
+  {"lfo3_wave", 0, 6, 0, k_opts5},
   {"lfo3_sync", 0, 1, 1, k_opts6},
   {"lfo3_rate", 0, 255, 128, 0},
   {"lfo3_div", 0, 15, 7, k_opts7},
   {"lfo3_depth", 0, 255, 0, 0},
   {"lfo3_dest", 0, 27, 0, k_opts8},
-  {"lfo4_wave", 0, 5, 0, k_opts5},
+  {"lfo4_wave", 0, 6, 0, k_opts5},
   {"lfo4_sync", 0, 1, 1, k_opts6},
   {"lfo4_rate", 0, 255, 128, 0},
   {"lfo4_div", 0, 15, 7, k_opts7},

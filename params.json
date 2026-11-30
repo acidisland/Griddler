@@ -17,7 +17,7 @@
    "max": 255,
    "default": 128,
    "display": "int",
-   "nudge_pct": 2
+   "nudge_pct": 3
   },
   {
    "key": "map_y",
@@ -26,7 +26,7 @@
    "max": 255,
    "default": 128,
    "display": "int",
-   "nudge_pct": 2
+   "nudge_pct": 3
   },
   {
    "key": "chaos",
@@ -35,7 +35,7 @@
    "max": 255,
    "default": 0,
    "display": "int",
-   "nudge_pct": 2
+   "nudge_pct": 3
   },
   {
    "key": "bd_fill",
@@ -44,7 +44,7 @@
    "max": 255,
    "default": 128,
    "display": "int",
-   "nudge_pct": 2
+   "nudge_pct": 3
   },
   {
    "key": "sd_fill",
@@ -53,7 +53,7 @@
    "max": 255,
    "default": 128,
    "display": "int",
-   "nudge_pct": 2
+   "nudge_pct": 3
   },
   {
    "key": "hh_fill",
@@ -62,7 +62,7 @@
    "max": 255,
    "default": 128,
    "display": "int",
-   "nudge_pct": 2
+   "nudge_pct": 3
   },
   {
    "key": "oh_fill",
@@ -71,7 +71,7 @@
    "max": 255,
    "default": 0,
    "display": "int",
-   "nudge_pct": 2
+   "nudge_pct": 3
   },
   {
    "key": "len_bd",
@@ -130,7 +130,8 @@
    "min": 0,
    "max": 127,
    "default": 36,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 3
   },
   {
    "key": "sd_note",
@@ -138,7 +139,8 @@
    "min": 0,
    "max": 127,
    "default": 38,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 3
   },
   {
    "key": "hh_note",
@@ -146,7 +148,8 @@
    "min": 0,
    "max": 127,
    "default": 42,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 3
   },
   {
    "key": "oh_note",
@@ -154,7 +157,8 @@
    "min": 0,
    "max": 127,
    "default": 46,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 3
   },
   {
    "key": "accent_vel",
@@ -162,7 +166,8 @@
    "min": 1,
    "max": 127,
    "default": 127,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 3
   },
   {
    "key": "normal_vel",
@@ -170,7 +175,8 @@
    "min": 1,
    "max": 127,
    "default": 90,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 3
   },
   {
    "key": "channel",
@@ -186,7 +192,8 @@
    "min": 0,
    "max": 100,
    "default": 0,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 3
   },
   {
    "key": "rot_bd",
@@ -298,7 +305,8 @@
    "min": 0,
    "max": 100,
    "default": 100,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 3
   },
   {
    "key": "prob_sd",
@@ -306,7 +314,8 @@
    "min": 0,
    "max": 100,
    "default": 100,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 3
   },
   {
    "key": "prob_hh",
@@ -314,7 +323,8 @@
    "min": 0,
    "max": 100,
    "default": 100,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 3
   },
   {
    "key": "prob_oh",
@@ -322,7 +332,8 @@
    "min": 0,
    "max": 100,
    "default": 100,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 3
   },
   {
    "key": "vel_bd",
@@ -429,7 +440,8 @@
     "UP",
     "DOWN",
     "SQR",
-    "RND"
+    "S+H",
+    "SMOOTH RND"
    ],
    "default": 0
   },
@@ -449,7 +461,7 @@
    "max": 255,
    "default": 128,
    "display": "int",
-   "nudge_pct": 2
+   "nudge_pct": 3
   },
   {
    "key": "lfo1_div",
@@ -481,7 +493,7 @@
    "max": 255,
    "default": 0,
    "display": "int",
-   "nudge_pct": 2
+   "nudge_pct": 3
   },
   {
    "key": "lfo1_dest",
@@ -527,7 +539,8 @@
     "UP",
     "DOWN",
     "SQR",
-    "RND"
+    "S+H",
+    "SMOOTH RND"
    ],
    "default": 0
   },
@@ -547,7 +560,7 @@
    "max": 255,
    "default": 128,
    "display": "int",
-   "nudge_pct": 2
+   "nudge_pct": 3
   },
   {
    "key": "lfo2_div",
@@ -579,7 +592,7 @@
    "max": 255,
    "default": 0,
    "display": "int",
-   "nudge_pct": 2
+   "nudge_pct": 3
   },
   {
    "key": "lfo2_dest",
@@ -625,7 +638,8 @@
     "UP",
     "DOWN",
     "SQR",
-    "RND"
+    "S+H",
+    "SMOOTH RND"
    ],
    "default": 0
   },
@@ -645,7 +659,7 @@
    "max": 255,
    "default": 128,
    "display": "int",
-   "nudge_pct": 2
+   "nudge_pct": 3
   },
   {
    "key": "lfo3_div",
@@ -677,7 +691,7 @@
    "max": 255,
    "default": 0,
    "display": "int",
-   "nudge_pct": 2
+   "nudge_pct": 3
   },
   {
    "key": "lfo3_dest",
@@ -723,7 +737,8 @@
     "UP",
     "DOWN",
     "SQR",
-    "RND"
+    "S+H",
+    "SMOOTH RND"
    ],
    "default": 0
   },
@@ -743,7 +758,7 @@
    "max": 255,
    "default": 128,
    "display": "int",
-   "nudge_pct": 2
+   "nudge_pct": 3
   },
   {
    "key": "lfo4_div",
@@ -775,7 +790,7 @@
    "max": 255,
    "default": 0,
    "display": "int",
-   "nudge_pct": 2
+   "nudge_pct": 3
   },
   {
    "key": "lfo4_dest",

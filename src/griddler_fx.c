@@ -147,6 +147,12 @@ static double host_bpm(void) {
 }
 
 /* ---- LFOs -------------------------------------------------------------------------------------------------------- */
+static float lfo_rand(int n, int64_t cycle) {   /* -1..1: a hash of the cycle number, so no state is kept */
+  uint32_t h = (uint32_t)cycle * 2654435761u + (uint32_t)n * 40503u + 1013904223u;
+  h ^= h >> 15; h *= 2246822519u; h ^= h >> 13;
+  return (h & 0xFFFF) / 32767.5f - 1.f;
+}
+
 static float lfo_value(const grid_t *g, int n, double beat) {   /* -1..1 */
   const int *p = &g->v[I_LFO[n]];
   double phase;
@@ -164,10 +170,10 @@ static float lfo_value(const grid_t *g, int n, double beat) {   /* -1..1 */
     case 2: return 2 * ph - 1;
     case 3: return 1 - 2 * ph;
     case 4: return ph < 0.5f ? 1.f : -1.f;
-    default: {                                   /* sample & hold: a hash of the cycle number, no state */
-      uint32_t h = (uint32_t)(int64_t)fl * 2654435761u + (uint32_t)n * 40503u + 1013904223u;
-      h ^= h >> 15; h *= 2246822519u; h ^= h >> 13;
-      return (h & 0xFFFF) / 32767.5f - 1.f;
+    case 5: return lfo_rand(n, (int64_t)fl);       /* S+H: a new random value every cycle, held */
+    default: {                                   /* SMOOTH: glides between each cycle's random value and the next (smoothstep) */
+      float a = lfo_rand(n, (int64_t)fl), b = lfo_rand(n, (int64_t)fl + 1), s = ph * ph * (3.f - 2.f * ph);
+      return a + (b - a) * s;
     }
   }
 }
