@@ -48,7 +48,7 @@ int main(void) {
   char b[16];
   static host_api_v1_t host; host.get_bpm = h_bpm; host.get_beat_position = h_beat; move_midi_fx_init(&host);
   printf("params: %d (mirrors: %d)\n", P_COUNT, NMOD);
-  for (int i = 0; i < NMOD; ++i) CHECK(k_params[k_mod_map[i][0]].max == 71, "mirror range %d", i);
+  for (int i = 0; i < NMOD; ++i) CHECK(k_params[k_mod_map[i][0]].max == 119, "mirror range %d", i);
 
   void *g = fresh(); P(g, "bd_fill", "255"); run(g, 4, 0);
   int bd = count_on(36); CHECK(bd > 4, "default BD plays (%d)", bd); CHECK(count_on(46) == 0, "OH silent by default");
@@ -84,16 +84,16 @@ int main(void) {
   /* LFO: sync sine on MAP X, depth full -> mirror sweeps */
   g = fresh(); P(g, "lfo1_dest", "MAP X"); P(g, "lfo1_depth", "255"); P(g, "lfo1_sync", "SYNC"); P(g, "lfo1_div", "1 BAR");
   mapmin = 999; mapmax = -1; run(g, 2, hook_range);
-  CHECK(mapmax - mapmin > 55, "sync LFO sweeps map_x mirror (%d..%d)", mapmin, mapmax); free(g);
+  CHECK(mapmax - mapmin > 92, "sync LFO sweeps map_x mirror (%d..%d)", mapmin, mapmax); free(g);
   g = fresh(); P(g, "lfo1_dest", "MAP X"); P(g, "lfo1_depth", "255"); P(g, "lfo1_sync", "FREE"); P(g, "lfo1_rate", "200");
   mapmin = 999; mapmax = -1; run(g, 2, hook_range);
-  CHECK(mapmax - mapmin > 40, "free LFO sweeps (%d..%d)", mapmin, mapmax); free(g);
-  g = fresh(); mapmin = 999; mapmax = -1; run(g, 1, hook_range); CHECK(mapmin == 36 && mapmax == 36, "no LFO: mirror == knob"); 
+  CHECK(mapmax - mapmin > 67, "free LFO sweeps (%d..%d)", mapmin, mapmax); free(g);
+  g = fresh(); mapmin = 999; mapmax = -1; run(g, 1, hook_range); CHECK(mapmin == 60 && mapmax == 60, "no LFO: mirror == knob"); 
   get_param(g, "map_x", b, 16); CHECK(atoi(b) == 128, "knob itself untouched"); free(g);
   static const char *const wv[6] = {"SIN","TRI","UP","DOWN","SQR","RND"};
   for (int w = 0; w < 6; ++w) { g = fresh(); P(g, "lfo1_wave", wv[w]);
     P(g, "lfo1_dest", "MAP X"); P(g, "lfo1_depth", "255"); P(g, "lfo1_sync", "SYNC"); P(g, "lfo1_div", "1/2"); mapmin = 999; mapmax = -1; run(g, 2, hook_range);
-    CHECK(mapmax - mapmin > 6, "wave %d moves (%d..%d)", w, mapmin, mapmax); free(g); }
+    CHECK(mapmax - mapmin > 10, "wave %d moves (%d..%d)", w, mapmin, mapmax); free(g); }
 
   /* display_rev: constant without LFOs, changes while one moves a value */
   g = fresh(); P(g, "bd_fill", "0"); P(g, "sd_fill", "0"); P(g, "hh_fill", "0"); run(g, 1, 0); get_param(g, "display_rev", b, 16); { int r0 = atoi(b); run(g, 1, 0); get_param(g, "display_rev", b, 16); CHECK(atoi(b) == r0, "rev steady without LFO"); } free(g);
@@ -118,13 +118,13 @@ int main(void) {
   /* per-group ITEM: only the chosen destination moves */
   g = fresh(); P(g, "lfo1_dest", "OH FILL"); P(g, "lfo1_depth", "255"); P(g, "lfo1_sync", "SYNC"); P(g, "lfo1_div", "1 BAR"); P(g, "oh_fill", "128");
   { int lo = 999, hi = -1; for (int k = 0; k < 40; ++k) { g_run = 1; g_ppq = k * 0.1; uint8_t o[16][3]; int l[16]; uint8_t m = 0xFA; process_midi(g, &m, 1, o, l, 16); m = 0xF8; ((grid_t *)g)->tick = 0; process_midi(g, &m, 1, o, l, 16); tick(g, 2000, 44100, o, l, 16);
-      get_param(g, "mod_oh_fill", b, 16); int v = atoi(b); if (v < lo) lo = v; if (v > hi) hi = v; get_param(g, "mod_bd_fill", b, 16); CHECK(atoi(b) == 36, "other fills untouched"); }
-    CHECK(hi - lo > 40, "LFO moves only the chosen item (%d..%d)", lo, hi); g_run = 0; } free(g);
+      get_param(g, "mod_oh_fill", b, 16); int v = atoi(b); if (v < lo) lo = v; if (v > hi) hi = v; get_param(g, "mod_bd_fill", b, 16); CHECK(atoi(b) == 60, "other fills untouched"); }
+    CHECK(hi - lo > 67, "LFO moves only the chosen item (%d..%d)", lo, hi); g_run = 0; } free(g);
 
   /* full depth reaches the whole range: BD fill 0 + sine sweeps up to the top */
   g = fresh(); P(g, "lfo1_dest", "BD FILL"); P(g, "bd_fill", "0"); P(g, "lfo1_depth", "255"); P(g, "lfo1_sync", "SYNC"); P(g, "lfo1_div", "1 BAR");
   { int hi = 0; for (int k = 0; k < 120; ++k) { g_run = 1; g_ppq = k * 0.04; uint8_t o[16][3]; int l[16]; tick(g, 2000, 44100, o, l, 16); get_param(g, "mod_bd_fill", b, 16); if (atoi(b) > hi) hi = atoi(b); }
-    CHECK(hi >= 69, "sine at full depth reaches the top (%d of 71)", hi); g_run = 0; } free(g);
+    CHECK(hi >= 116, "sine at full depth reaches the top (%d of 119)", hi); g_run = 0; } free(g);
   /* solo turns the voice on; turning a voice off clears its solo */
   g = fresh(); P(g, "on_sd", "OFF"); P(g, "solo_sd", "SOLO"); get_param(g, "on_sd", b, 16); CHECK(!strcmp(b, "ON"), "solo turns the voice on (%s)", b);
   P(g, "on_sd", "OFF"); get_param(g, "solo_sd", b, 16); CHECK(!strcmp(b, "OFF"), "off clears solo (%s)", b); free(g);
@@ -143,6 +143,11 @@ int main(void) {
   CHECK(n > 0 && !strstr(st, "mod_"), "state excludes mirrors (%d bytes)", n);
   void *g2 = fresh(); P(g2, "state", st); get_param(g2, "bd_fill", b, 16); CHECK(atoi(b) == 200, "state restores"); get_param(g2, "lfo3_div", b, 16); CHECK(!strcmp(b, "1/8 TRIPLET"), "enum restores (%s)", b);
   P(g2, "mod_map_x", "7"); get_param(g2, "mod_map_x", b, 16); CHECK(atoi(b) != 7, "host cannot write mirrors"); free(g); free(g2);
+
+  g = fresh(); get_param(g, "nm_bd", b, 16); CHECK(atoi(b) == 36, "note name mirror starts at the BD note (%s)", b);
+  P(g, "bd_note", "41"); run(g, 1, 0); get_param(g, "nm_bd", b, 16); CHECK(atoi(b) == 41, "note name follows the note number (%s)", b);
+  P(g, "nm_bd", "7"); get_param(g, "nm_bd", b, 16); CHECK(atoi(b) == 41, "host cannot write the note name mirror");
+  get_param(g, "state", st, sizeof st); CHECK(!strstr(st, "nm_"), "state excludes the note name mirrors"); free(g);
 
   printf(fails ? "FAILED (%d)\n" : "PASSED\n", fails); return fails != 0;
 }

@@ -76,5 +76,8 @@ for key, kind in DISPLAYED:
     nd = ndig(key, kind); df = digits_for(kind, _by[key][4], nd)
     for i in range(nd): num("dig_%s_%d" % (key, i), "~%s D%d" % (_by[key][1], i), 0, 20 if kind == 1 else 10, df[i])   # integers: no decimal-point frames
 
+# note names: a copy of each voice's note number (appended last so the order of the released parameters never changes), drawn as C1, F#1 ...
+for v, n in zip(VOICES, (36, 38, 42, 46)): num("nm_" + L(v), "~NOTE NAME " + v, 0, 127, n)
+
 KEYS = [p[0] for p in PARAMS]
 assert len(set(KEYS)) == len(KEYS)

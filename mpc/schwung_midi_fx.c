@@ -4,7 +4,7 @@
  * - MPC OS ignores a VST's own MIDI output, so everything the module emits goes out an ALSA sequencer port named after
  *   the plugin ("<name> MIDI Out"; a second instance is "<name> 2"). MPC subscribes to new ports by itself (verified
  *   on a stock Live II 2026-10-01); pick that port as another track's MIDI input.
- * - The host transport (engine.h's mpc_engine_transport hook) becomes 24-PPQN MIDI clock plus Start/Stop fed to the
+ * - The host transport (engine.h's song_pos hook, HAS_SONG_POS) becomes 24-PPQN MIDI clock plus Start/Stop fed to the
  *   module's process_midi, and answers the module's get_bpm / get_clock_status / get_beat_position.
  * - Notes played on the plugin's own track go to the module (arpeggiators and chord generators use them).
  * - Audio out is silence.
@@ -179,11 +179,16 @@ static void midi(void *p, const uint8_t *m, int len) {
     g_cur = NULL;
 }
 
-static void set_param(void *p, const char *k, const char *v) { inst_t *in = p; g_cur = in; api->set_param(in->mod, k, v); g_cur = NULL; }
+static void set_param(void *p, const char *k, const char *v) {
+    inst_t *in = p;
+    char cur[64];   /* skip a write that changes nothing: it would only bump display_rev and redraw the screen */
+    if (api->get_param && api->get_param(in->mod, k, cur, sizeof cur) > 0 && !strcmp(cur, v)) return;
+    g_cur = in; api->set_param(in->mod, k, v); g_cur = NULL;
+}
 static int get_param(void *p, const char *k, char *b, int n) { inst_t *in = p; return api->get_param ? api->get_param(in->mod, k, b, n) : -1; }
 
-/* Transport from the wrapper (once per host buffer): start/stop, and resync the position after a jump. */
-void mpc_engine_transport(void *p, double bpm, double ppq, int playing) {
+/* Song position from the wrapper (once per host buffer; HAS_SONG_POS): start/stop, and resync the position after a jump. */
+static void transport(void *p, double bpm, double ppq, int playing) {
     inst_t *in = p;
     if (!in) return;
     if (bpm > 0) in->bpm = bpm;
@@ -209,6 +214,11 @@ void mpc_engine_transport(void *p, double bpm, double ppq, int playing) {
     g_cur = NULL;
 }
 
+static void song_pos(void *p, double ppq, double bpm, int playing, int frames) {
+    (void)frames;
+    transport(p, bpm, ppq, playing);   /* the wrapper's argument order is (ppq, bpm); the code above takes (bpm, ppq) */
+}
+
 static void render(void *p, int16_t *out, int frames) {
     inst_t *in = p;
     memset(out, 0, (size_t)frames * 2 * sizeof(int16_t));
@@ -230,7 +240,7 @@ static void render(void *p, int16_t *out, int frames) {
     g_cur = NULL;
 }
 
-static const mpc_engine_t engine = { create, destroy, midi, set_param, get_param, render };
+static const mpc_engine_t engine = { create, destroy, midi, set_param, get_param, render, NULL, song_pos };
 
 const mpc_engine_t *mpc_engine(void) {
     if (!api) {

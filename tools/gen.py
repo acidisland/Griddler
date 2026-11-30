@@ -52,6 +52,7 @@ def params_json():
         else: d.update({"min": lo, "max": hi})
         d["default"] = df
         if not options: d["display"] = "int"
+        if not options and hi - lo >= 150: d["nudge_pct"] = 2   # a 0-255 knob: a wheel click or slow Q-Link event is one step (the framework's host test expects it)
         res.append(d)
     return json.dumps({"name": "Griddler", "params": res}, indent=1) + "\n"
 
@@ -561,6 +562,30 @@ def digit_strips():
                 im.paste(Image.alpha_composite(glow, lit).resize((CELLW, CELLH), Image.LANCZOS), (0, f * CELLH))
             im.save(os.path.join(ROOT, "images", "digits_%s%s.png" % (name, suffix)))
 
+LETTER_SEGS = {"C": "afed", "D": "bcdeg", "E": "afged", "F": "afge", "G": "acdef", "A": "abcefg", "B": "cdefg"}   # D and B as lower-case d / b
+NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+def note_strips():
+    """Note names in the same 7-segment style, in a 3-cell window the size of the number windows: letter | sharp (or minus) | octave digit.
+    One strip, 128 frames (the note number). Negative octaves (notes 0-23) show a minus in the middle cell, or, on a sharp, a point after the digit."""
+    S = 4; polys = seg_polys(DW, DH, DT); rgb = DIGIT["white"]
+    def cell(dr, ox, segs):
+        for sg in segs: dr.polygon([((ox + x + 1.5) * S, (y + 2) * S) for x, y in polys[sg]], fill=rgb + (255,))
+    def sharp(dr, ox):
+        for dx in (5, 11): dr.rectangle([(ox + dx + 1.5) * S, 3 * S, (ox + dx + 3.3) * S, 22 * S], fill=rgb + (255,))
+        for yy in (9.5, 15.5): dr.polygon([((ox + 2.5) * S, (yy + 2.6) * S), ((ox + 17.5) * S, (yy - 1.2) * S), ((ox + 17.5) * S, (yy + 1.0) * S), ((ox + 2.5) * S, (yy + 4.8) * S)], fill=rgb + (255,))
+    im = Image.new("RGBA", (3 * CELLW, CELLH * 128), (0, 0, 0, 0))
+    for n in range(128):
+        pc, octv = NAMES[n % 12], n // 12 - 2
+        lit = Image.new("RGBA", (3 * CELLW * S, CELLH * S), (0, 0, 0, 0)); dr = ImageDraw.Draw(lit)
+        cell(dr, 0, LETTER_SEGS[pc[0]])
+        if "#" in pc: sharp(dr, CELLW)
+        elif octv < 0: cell(dr, CELLW, "g")
+        cell(dr, 2 * CELLW, SEGS[abs(octv)])
+        if "#" in pc and octv < 0: dr.ellipse([(2 * CELLW + 1.5 + DW + 1.2) * S, (2 + DH - 3.4) * S, (2 * CELLW + 1.5 + DW + 4.6) * S, (2 + DH) * S], fill=rgb + (255,))
+        glow = lit.filter(ImageFilter.GaussianBlur(1.6 * S)); glow.putalpha(glow.getchannel("A").point(lambda a: int(a * .55)))
+        im.paste(Image.alpha_composite(glow, lit).resize((3 * CELLW, CELLH), Image.LANCZOS), (0, n * CELLH))
+    im.save(os.path.join(ROOT, "images", "notename.png"))
+
 def window_svgs():
     polys = seg_polys(DW, DH, DT)
     for n in (2, 3, 4):
@@ -734,9 +759,13 @@ def build_pages():
     p.bank = None; P.append(p)
     p = Page("SETUP")
     p.frame(10, Y1, 800, H1, "NOTE NUMBERS")
-    for cx, v in zip(row_xs(10, 800, NS), VOICES): p.knob(cx, CY1, R_BIG, v, L(v) + "_note", bw=130)
+    for cx, v in zip(row_xs(10, 800, NS), VOICES):
+        p.knob(cx, CY1, R_BIG, v, L(v) + "_note", bw=130, gap=56)            # windows centred between the label and the frame bottom
+        wy, ww = CY1 + R_BIG + 56 + 46, 3 * CELLW + 14                         # the note name below the number window, same size: C1, F#1 ...
+        p.art("images/win_3.svg", cx - ww // 2, wy - WINH // 2, ww, WINH)
+        p.raw("meter cx=%d cy=%d w=%d h=%d key=nm_%s strip=images/notename.png frames=128" % (cx, wy, 3 * CELLW, CELLH, L(v)))
     p.frame(820, Y1, 450, H1, "MIDI")
-    p.knob(930, CY1, R_BIG, "CHANNEL", "channel", bw=130)
+    p.knob(930, CY1, R_BIG, "CHANNEL", "channel", bw=130, gap=56)
     p.label(1110, 183, "RESOLUTION", "grey"); p.raw('enum_h cx=1110 cy=224 label="" key=resolution sw=90 sh=40 img=images/key_off.svg img_on=images/key_on.svg')
     p.frame(10, Y2, 620, H2, "SETUP"); p.art("images/setup.svg", 10, Y2, 620, H2)
     p.frame(640, Y2, 630, H2, "THANK YOU"); p.art("images/about.svg", 640, Y2, 630, H2)
@@ -745,7 +774,7 @@ def build_pages():
     return P
 
 def write_assets(pages):
-    aluminium(); ornament_svgs(); key_svgs(); knob_svgs(); led_strip(); push_buttons(); digit_strips(); window_svgs()
+    aluminium(); ornament_svgs(); key_svgs(); knob_svgs(); led_strip(); push_buttons(); digit_strips(); window_svgs(); note_strips()
     ring_strips({s for pg in pages for s in pg.rings}); field_svgs({s for pg in pages for s in pg.fields})
     ink, dim = "#" + INK, "#3d464a"
     text_svg("images/setup.svg", 620, H2, [(34, 98, 21, 700, "#1db4c6", "PLAYS OTHER TRACKS"),

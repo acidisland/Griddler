@@ -53,6 +53,7 @@ static const int SRC_OFS[NV]  = {0, 0, 0, 16};
 static const int I_FILL[NV] = {P_BD_FILL, P_SD_FILL, P_HH_FILL, P_OH_FILL};
 static const int I_LEN[NV]  = {P_LEN_BD, P_LEN_SD, P_LEN_HH, P_LEN_OH};
 static const int I_NOTE[NV] = {P_BD_NOTE, P_SD_NOTE, P_HH_NOTE, P_OH_NOTE};
+static const int I_NM[NV]   = {P_NM_BD, P_NM_SD, P_NM_HH, P_NM_OH};   /* note-name mirror: a copy of the note number the screen draws as C1, F#1 ... */
 static const int I_ROT[NV]  = {P_ROT_BD, P_ROT_SD, P_ROT_HH, P_ROT_OH};
 static const int I_ON[NV]   = {P_ON_BD, P_ON_SD, P_ON_HH, P_ON_OH};   /* 1 = the voice plays */
 static const int I_SOLO[NV] = {P_SOLO_BD, P_SOLO_SD, P_SOLO_HH, P_SOLO_OH};
@@ -202,6 +203,14 @@ static void update_mirrors(grid_t *g) {
   }
 }
 
+/* note names: a mirror of each voice's note number, so the screen can print C1, F#1 ... beside it */
+static void update_names(grid_t *g) {
+  for (int i = 0; i < NV; ++i) {
+    int n = clampi(g->v[I_NOTE[i]], 0, 127);
+    if (g->v[I_NM[i]] != n) { g->v[I_NM[i]] = n; ++g->rev; }
+  }
+}
+
 /* ON / SOLO lights: green with the voice's hits (a dim glow while it is on), red pulse for ON voices silenced by a solo */
 static void update_lights(grid_t *g) {
   int solo = 0;
@@ -310,7 +319,7 @@ static void *create(const char *dir, const char *cfg) {
   for (int i = 0; i < P_COUNT; ++i) g->v[i] = k_params[i].def;
   g->rng = 0x2101u;
   g->sr = 44100;
-  update_lights(g); update_mirrors(g);
+  update_lights(g); update_mirrors(g); update_names(g);
   for (int i = 0; i < NDIGD; ++i) update_digits(g, i);
   return g;
 }
@@ -353,12 +362,12 @@ static int tick(void *p, int frames, int sr, uint8_t out[][3], int lens[], int m
     int *l = &g->v[I_LED[i]];
     if (*l > 0 && (g->led_t[i] -= frames) <= 0) { --*l; g->led_t[i] = g->sr / 20; ++g->rev; }
   }
-  if ((g->mir_t -= frames) <= 0) { g->mir_t = g->sr / MIRROR_HZ; update_mirrors(g); }
+  if ((g->mir_t -= frames) <= 0) { g->mir_t = g->sr / MIRROR_HZ; update_mirrors(g); update_names(g); }
   update_lights(g);
   return flush(g, 0, out, lens, max, 0);
 }
 
-static int is_ro(const char *k) { return !strncmp(k, "mod_", 4) || !strncmp(k, "dig_", 4) || !strncmp(k, "led_", 4) || !strncmp(k, "lon_", 4) || !strncmp(k, "lso_", 4); }
+static int is_ro(const char *k) { return !strncmp(k, "mod_", 4) || !strncmp(k, "dig_", 4) || !strncmp(k, "led_", 4) || !strncmp(k, "lon_", 4) || !strncmp(k, "lso_", 4) || !strncmp(k, "nm_", 3); }
 
 static void set_param(void *p, const char *key, const char *val) {
   grid_t *g = p;

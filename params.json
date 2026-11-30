@@ -16,7 +16,8 @@
    "min": 0,
    "max": 255,
    "default": 128,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 2
   },
   {
    "key": "map_y",
@@ -24,7 +25,8 @@
    "min": 0,
    "max": 255,
    "default": 128,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 2
   },
   {
    "key": "chaos",
@@ -32,7 +34,8 @@
    "min": 0,
    "max": 255,
    "default": 0,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 2
   },
   {
    "key": "bd_fill",
@@ -40,7 +43,8 @@
    "min": 0,
    "max": 255,
    "default": 128,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 2
   },
   {
    "key": "sd_fill",
@@ -48,7 +52,8 @@
    "min": 0,
    "max": 255,
    "default": 128,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 2
   },
   {
    "key": "hh_fill",
@@ -56,7 +61,8 @@
    "min": 0,
    "max": 255,
    "default": 128,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 2
   },
   {
    "key": "oh_fill",
@@ -64,7 +70,8 @@
    "min": 0,
    "max": 255,
    "default": 0,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 2
   },
   {
    "key": "len_bd",
@@ -441,7 +448,8 @@
    "min": 0,
    "max": 255,
    "default": 128,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 2
   },
   {
    "key": "lfo1_div",
@@ -472,7 +480,8 @@
    "min": 0,
    "max": 255,
    "default": 0,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 2
   },
   {
    "key": "lfo1_dest",
@@ -537,7 +546,8 @@
    "min": 0,
    "max": 255,
    "default": 128,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 2
   },
   {
    "key": "lfo2_div",
@@ -568,7 +578,8 @@
    "min": 0,
    "max": 255,
    "default": 0,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 2
   },
   {
    "key": "lfo2_dest",
@@ -633,7 +644,8 @@
    "min": 0,
    "max": 255,
    "default": 128,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 2
   },
   {
    "key": "lfo3_div",
@@ -664,7 +676,8 @@
    "min": 0,
    "max": 255,
    "default": 0,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 2
   },
   {
    "key": "lfo3_dest",
@@ -729,7 +742,8 @@
    "min": 0,
    "max": 255,
    "default": 128,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 2
   },
   {
    "key": "lfo4_div",
@@ -760,7 +774,8 @@
    "min": 0,
    "max": 255,
    "default": 0,
-   "display": "int"
+   "display": "int",
+   "nudge_pct": 2
   },
   {
    "key": "lfo4_dest",
@@ -1643,6 +1658,38 @@
    "min": 0,
    "max": 20,
    "default": 2,
+   "display": "int"
+  },
+  {
+   "key": "nm_bd",
+   "name": "~NOTE NAME BD",
+   "min": 0,
+   "max": 127,
+   "default": 36,
+   "display": "int"
+  },
+  {
+   "key": "nm_sd",
+   "name": "~NOTE NAME SD",
+   "min": 0,
+   "max": 127,
+   "default": 38,
+   "display": "int"
+  },
+  {
+   "key": "nm_hh",
+   "name": "~NOTE NAME HH",
+   "min": 0,
+   "max": 127,
+   "default": 42,
+   "display": "int"
+  },
+  {
+   "key": "nm_oh",
+   "name": "~NOTE NAME OH",
+   "min": 0,
+   "max": 127,
+   "default": 46,
    "display": "int"
   }
  ]

@@ -191,6 +191,10 @@ enum {
   P_DIG_LFO4_RATE_1,
   P_DIG_LFO4_RATE_2,
   P_DIG_LFO4_RATE_3,
+  P_NM_BD,
+  P_NM_SD,
+  P_NM_HH,
+  P_NM_OH,
   P_COUNT };
 static const param_t k_params[P_COUNT] = {
   {"mode", 0, 1, 0, k_opts0},
@@ -373,6 +377,10 @@ static const param_t k_params[P_COUNT] = {
   {"dig_lfo4_rate_1", 0, 20, 1, 0},
   {"dig_lfo4_rate_2", 0, 20, 7, 0},
   {"dig_lfo4_rate_3", 0, 20, 2, 0},
+  {"nm_bd", 0, 127, 36, 0},
+  {"nm_sd", 0, 127, 38, 0},
+  {"nm_hh", 0, 127, 42, 0},
+  {"nm_oh", 0, 127, 46, 0},
 };
 #define NDEST 28
 /* LFO TARGET option -> parameter (-1 = OFF) */
