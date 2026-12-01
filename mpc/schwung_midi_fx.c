@@ -16,6 +16,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include "engine.h"
 #include "params.h"
 #include "host/plugin_api_v1.h"
@@ -106,7 +107,23 @@ static void emit(inst_t *in, uint8_t out[][3], int lens[], int n) {
     for (int i = 0; i < n; i++) send_out(in, out[i], lens[i]);
 }
 
+/* ---- sync log (test builds): one line a second to /tmp/griddler-sync.log, to see where a slow slip comes from ---- */
+static struct { long ticks, fwd, back, jump, songpos, renders, frames; double gap_max_ms, t_last_sp, t0, t_log, ppq0, d_max; int on; FILE *f; } L;
+static double now_s(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return ts.tv_sec + ts.tv_nsec / 1e9; }
+static void sync_log(double host_ppq, double own_ppq, double bpm) {
+    double t = now_s();
+    if (!L.f) { L.f = fopen("/tmp/griddler-sync.log", "a"); if (!L.f) return; setvbuf(L.f, NULL, _IOLBF, 0); fprintf(L.f, "# t_s host_ppq own_ppq bpm ticks_sent ticks_expected wall_beats host_beats gap_max_ms d_max_beats fwd back jump songpos renders frames\n"); }
+    if (L.t_log == 0) { L.t_log = t; return; }
+    if (t - L.t_log < 1.0) return;
+    L.t_log = t;
+    fprintf(L.f, "%.1f %.4f %.4f %.2f %ld %ld %.4f %.4f %.1f %.4f %ld %ld %ld %ld %ld %ld\n", t - L.t0, host_ppq, own_ppq, bpm, L.ticks,
+            (long)floor(host_ppq * 24) - (long)floor(L.ppq0 * 24), (t - L.t0) * bpm / 60.0, host_ppq - L.ppq0, L.gap_max_ms, L.d_max,
+            L.fwd, L.back, L.jump, L.songpos, L.renders, L.frames);
+    L.gap_max_ms = 0; L.d_max = 0;
+}
+
 static void feed(inst_t *in, const uint8_t *m, int len) {
+    if (len == 1 && m[0] == 0xF8) L.ticks++;
     uint8_t out[MAX_OUT][3];
     int lens[MAX_OUT];
     emit(in, out, lens, api->process_midi(in->mod, m, len, out, lens, MAX_OUT));
@@ -194,10 +211,18 @@ static void transport(void *p, double bpm, double ppq, int playing) {
     if (!in) return;
     if (bpm > 0) in->bpm = bpm;
     g_cur = in;
+    if (playing && in->running) {
+        double tn = now_s(), gap = L.t_last_sp ? (tn - L.t_last_sp) * 1000 : 0;
+        if (gap > L.gap_max_ms) L.gap_max_ms = gap;
+        L.t_last_sp = tn; L.songpos++;
+        double dd = fabs(ppq - in->ppq); if (dd > L.d_max) L.d_max = dd;
+        sync_log(ppq, in->ppq, in->bpm);
+    }
     if (playing && !in->running) {
         in->ppq = ppq >= 0 ? ppq : 0;
         in->clock = 0;
         in->running = 1;
+        memset(&L, 0, sizeof L); L.t0 = now_s(); L.ppq0 = in->ppq;
         g_running = 1; g_ppq = in->ppq; g_bpm = in->bpm;   /* the module reads these in Start (bar alignment) */
         uint8_t start = 0xFA;
         feed(in, &start, 1);
@@ -214,13 +239,16 @@ static void transport(void *p, double bpm, double ppq, int playing) {
             /* The host's position ran ahead of ours: a block was late (MPC busy drawing). Send the ticks we missed, so the
              * module counts every one and its pattern keeps its place against MPC's bar; just moving the position on
              * would drop them and leave the pattern late until the next Start. */
+            L.fwd++;
             uint8_t tick = 0xF8;
             for (long t = (long)floor(in->ppq * 24) + 1, last = (long)floor(ppq * 24); t <= last; t++) feed(in, &tick, 1);
             in->ppq = ppq;
         } else if (d < 0 && d >= -RESYNC_BEATS) {
+            L.back++;
             /* A small step back is a wobble in the host's position, not a loop: ignore it. Following it would send some
              * ticks twice. */
         } else {
+            L.jump++;
             in->ppq = ppq;   /* loop or locate: follow the host; the module keeps counting clocks */
         }
     }
@@ -240,6 +268,7 @@ static void render(void *p, int16_t *out, int frames) {
     g_bpm = in->bpm;
     g_running = in->running;
     g_ppq = in->ppq;
+    L.renders++; L.frames += frames;
     if (in->running) {   /* clock ticks that fall inside this block */
         double start = in->ppq, end = start + frames * in->bpm / (60.0 * SR);
         long first = (long)floor(start * 24) + 1, last = (long)floor(end * 24);
