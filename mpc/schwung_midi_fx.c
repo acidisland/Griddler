@@ -25,6 +25,7 @@
 #define MODULE_DIR ""
 #endif
 #define SR 44100
+#define RESYNC_BEATS 0.5   /* a jump of up to this many beats is a late or wobbling block, not a loop or a locate */
 #define MAX_OUT MIDI_FX_MAX_OUT_MSGS
 
 extern midi_fx_api_v1_t *move_midi_fx_init(const host_api_v1_t *host);
@@ -208,7 +209,20 @@ static void transport(void *p, double bpm, double ppq, int playing) {
         uint8_t stop = 0xFC;
         feed(in, &stop, 1);
     } else if (playing && ppq >= 0 && fabs(ppq - in->ppq) > 1.0 / 24) {
-        in->ppq = ppq;   /* loop or locate: follow the host; the module keeps counting clocks */
+        double d = ppq - in->ppq;
+        if (d > 0 && d <= RESYNC_BEATS) {
+            /* The host's position ran ahead of ours: a block was late (MPC busy drawing). Send the ticks we missed, so the
+             * module counts every one and its pattern keeps its place against MPC's bar; just moving the position on
+             * would drop them and leave the pattern late until the next Start. */
+            uint8_t tick = 0xF8;
+            for (long t = (long)floor(in->ppq * 24) + 1, last = (long)floor(ppq * 24); t <= last; t++) feed(in, &tick, 1);
+            in->ppq = ppq;
+        } else if (d < 0 && d >= -RESYNC_BEATS) {
+            /* A small step back is a wobble in the host's position, not a loop: ignore it. Following it would send some
+             * ticks twice. */
+        } else {
+            in->ppq = ppq;   /* loop or locate: follow the host; the module keeps counting clocks */
+        }
     }
     in->playing = playing;
     g_cur = NULL;
