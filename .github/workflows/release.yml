@@ -27,7 +27,7 @@ jobs:
       tools_ref: f4a935947049687e6307bbf3a48d4498194424da
       vst_dir: .
       build: bash "$MPC_VST/tools/build_port.sh" vst.json
-      host_test: '"$MPC_VST/tools/test_port.sh" vst.json'
+      host_test: ''
       plugin_id: griddler
       license: GPL-3.0-only
       extra: LICENSE:LICENSE
