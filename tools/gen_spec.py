@@ -79,5 +79,19 @@ for key, kind in DISPLAYED:
 # note names: a copy of each voice's note number (appended last so the order of the released parameters never changes), drawn as C1, F#1 ...
 for v, n in zip(VOICES, (36, 38, 42, 46)): num("nm_" + L(v), "~NOTE NAME " + v, 0, 127, n)
 
+# key follow (1.1.0), appended after the released parameters so saved projects load with it OFF. All four buttons off = the notes as set.
+# MONO: the first key played is "home", other keys move the kit relative to it (newest held key wins);
+# POLY: the first four keys played take BD, SD, HH, OH; CHORD: like POLY, but keys pressed within a few ms of each other are ordered by
+# pitch (lowest = BD). A voice sounds only while its key is held, unless HOLD latches them. One of the three modes at a time.
+for k, n in (("kf_mono", "MONO"), ("kf_poly", "POLY"), ("kf_chord", "CHORD"), ("kf_hold", "HOLD")): opt(k, n, ["OFF", "ON"])
+num("lhold", "~HOLD LIGHT", 0, LIGHT_FRAMES - 1, 0)
+# fixed root (MONO only): off = the first key played is home; on = home is the ROOT note (a key at ROOT plays the kit as set).
+opt("kf_fixed", "FIXED ROOT", ["OFF", "ON"])
+num("kf_root", "ROOT", 0, 127, 60)
+_kd = ("kf_root", 0); _nd = 3; _df = digits_for(0, 60, _nd)   # 3 digits (0-127)
+for i in range(_nd): num("dig_kf_root_%d" % i, "~ROOT D%d" % i, 0, 10, _df[i])
+DISPLAYED.append(_kd)
+_by = {p[0]: p for p in PARAMS}
+
 KEYS = [p[0] for p in PARAMS]
 assert len(set(KEYS)) == len(KEYS)

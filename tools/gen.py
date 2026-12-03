@@ -505,7 +505,7 @@ def push_buttons():
 def key_svgs():
     """Two-state keys for the choices with few options: a matte aluminium plate when off; when on, black soft-touch rubber (like the
     knobs) with a green LED bar lit along its top edge. The legend is drawn by MPC: dark on the plate, white on the rubber."""
-    for on in (False, True):
+    for legend, on in [(lg, o) for lg in ("", "MONO", "POLY", "CHORD") for o in (False, True)]:
         if on:                                   # pressed into the panel: darker, shadow falling from the top and left edges, lit lip at the bottom
             body = ('<rect x="1.5" y="3" width="117" height="55" rx="7" fill="url(#f)" stroke="#565e62" stroke-width="1.4"/>'
                     '<clipPath id="c"><rect x="1.5" y="3" width="117" height="55" rx="7"/></clipPath><g clip-path="url(#c)">'
@@ -521,9 +521,10 @@ def key_svgs():
                     '<rect x="6" y="3.5" width="108" height="3" rx="1.5" fill="#fff" opacity=".55"/>'
                     '<rect x="14" y="7" width="92" height="4" rx="2" fill="#2a3034" opacity=".35"/>')
             grad = ("#dfe2e4", "#b6bbbe")
-        out("images/key_%s.svg" % ("on" if on else "off"), '''<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60" viewBox="0 0 120 60">
+        txt = ('<text transform="translate(60 %g) scale(1 1.125)" text-anchor="middle" dominant-baseline="central" style="font-family:var(--font);font-weight:700;font-size:%gpx;letter-spacing:.07em;fill:#1d2124">%s</text>' % (29 if on else 27, 21, legend)) if legend else ""
+        out("images/key%s_%s.svg" % (("_" + legend.lower()) if legend else "", "on" if on else "off"), '''<svg xmlns="http://www.w3.org/2000/svg" width="%s" height="60" viewBox="0 0 120 60" preserveAspectRatio="none">
 <defs><filter id="g" x="-.2" y="-1" width="1.4" height="3.5"><feGaussianBlur stdDeviation="2.5"/></filter><filter id="g2" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2"/></filter>
-<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>%s</svg>''' % (grad[0], grad[1], body))
+<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>%s%s</svg>''' % ("135" if legend else "120", grad[0], grad[1], body, txt))
 
 def field_svgs(sizes):
     """Dropdown fields and their open-list panel, in the same black soft-touch rubber: a rounded dark plate, a fine inner line, a light chevron."""
@@ -765,11 +766,21 @@ def build_pages():
         p.art("images/win_3.svg", cx - ww // 2, wy - WINH // 2, ww, WINH)
         p.raw("meter cx=%d cy=%d w=%d h=%d key=nm_%s strip=images/notename.png frames=128" % (cx, wy, 3 * CELLW, CELLH, L(v)))
     p.frame(820, Y1, 450, H1, "MIDI")
-    p.knob(930, CY1, R_BIG, "CHANNEL", "channel", bw=130, gap=56)
-    p.label(1110, 183, "RESOLUTION", "grey"); p.raw('enum_h cx=1110 cy=224 label="" key=resolution sw=90 sh=40 img=images/key_off.svg img_on=images/key_on.svg')
+    KY = 190                                                                   # the top row of the MIDI frame: two small knobs with a window, RESOLUTION, FIXED
+    p.knob(887, KY, R_SMALL, "CHANNEL", "channel", bw=100)
+    p.knob(1003, KY, R_SMALL, "ROOT", "kf_root", bw=100)
+    p.label(1119, 154, "RESOLUTION", "grey"); p.raw('enum_h cx=1119 cy=192 label="" key=resolution sw=90 sh=40 img=images/key_off.svg img_on=images/key_on.svg')
+    p.label(1222, 148, "FIXED", "grey")
+    p.raw('toggle cx=1222 cy=196 label="" key=kf_fixed img=images/pbtn_off.svg img_on=images/pbtn_on.svg w=64 h=64 ns=0')
+    p.label(1003, 306, "KEY FOLLOW", "grey")                                   # one row along the bottom of the MIDI frame
+    for cx, t in ((887, "mono"), (1003, "poly"), (1119, "chord")):
+        p.raw('toggle cx=%d cy=350 label="" key=kf_%s img=images/key_%s_off.svg img_on=images/key_%s_on.svg w=90 h=40 ns=0' % (cx, t, t, t))
+    p.label(1222, 306, "HOLD", "grey")
+    p.raw("meter cx=1222 cy=350 w=64 h=64 key=lhold strip=images/btn_light.png frames=%d" % LIGHT_FRAMES)   # the LED inside the button (first: the button takes the touches)
+    p.raw('toggle cx=1222 cy=350 label="" key=kf_hold img=images/pbtn_off.svg img_on=images/pbtn_on.svg w=64 h=64 ns=0')
     p.frame(10, Y2, 620, H2, "SETUP"); p.art("images/setup.svg", 10, Y2, 620, H2)
     p.frame(640, Y2, 630, H2, "THANK YOU"); p.art("images/about.svg", 640, Y2, 630, H2)
-    p.qlinks([[L(v) + "_note" for v in VOICES], ["channel", "resolution"]])
+    p.qlinks([[L(v) + "_note" for v in VOICES], ["channel", "resolution"], ["kf_mono", "kf_poly", "kf_chord", "kf_hold"], ["kf_root", "kf_fixed"]])
     P.append(p)
     return P
 
@@ -777,10 +788,11 @@ def write_assets(pages):
     aluminium(); ornament_svgs(); key_svgs(); knob_svgs(); led_strip(); push_buttons(); digit_strips(); window_svgs(); note_strips()
     ring_strips({s for pg in pages for s in pg.rings}); field_svgs({s for pg in pages for s in pg.fields})
     ink, dim = "#" + INK, "#3d464a"
-    text_svg("images/setup.svg", 620, H2, [(34, 98, 21, 700, "#1db4c6", "PLAYS OTHER TRACKS"),
-        (34, 138, 19, 600, ink, "1  PREFERENCES > MIDI: TRACK ON FOR GRIDDLER MIDI OUT"),
-        (34, 176, 19, 600, ink, "2  DRUM TRACK: MIDI INPUT PORT = THAT PORT, MONITOR = IN"),
-        (34, 214, 19, 600, ink, "3  NOT ON GRIDDLER'S OWN TRACK"), (34, 252, 19, 600, ink, "4  PRESS PLAY: IT FOLLOWS MPC'S TEMPO AND BAR")])
+    text_svg("images/setup.svg", 620, H2, [(34, 82, 21, 700, "#1db4c6", "PLAYS OTHER TRACKS"),
+        (34, 118, 19, 600, ink, "1  PREFERENCES > MIDI: TRACK ON FOR GRIDDLER MIDI OUT"),
+        (34, 150, 19, 600, ink, "2  DRUM TRACK: MIDI INPUT PORT = THAT PORT, MONITOR = IN"),
+        (34, 182, 19, 600, ink, "3  NOT ON GRIDDLER'S OWN TRACK"), (34, 214, 19, 600, ink, "4  PRESS PLAY: IT FOLLOWS MPC'S TEMPO AND BAR"),
+        (34, 256, 19, 700, "#1db4c6", "KEY FOLLOW: KEYS PLAYED ON GRIDDLER'S TRACK STEER IT")])
     text_svg("images/about.svg", 630, H2, [(34, 98, 24, 700, ink, "GRIDDLER"), (34, 124, 16, 600, dim, "BY ACID ISLAND  ·  GPL-3.0"),
         (34, 164, 17, 600, ink, "THANK YOU, ÉMILIE GILLET, FOR GRIDS AND FOR"), (34, 188, 17, 600, ink, "SHARING IT AS OPEN SOURCE."),
         (34, 226, 17, 600, ink, "THANK YOU, SAUSTIN2010, FOR DRUM MAP.")])

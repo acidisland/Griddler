@@ -195,6 +195,16 @@ enum {
   P_NM_SD,
   P_NM_HH,
   P_NM_OH,
+  P_KF_MONO,
+  P_KF_POLY,
+  P_KF_CHORD,
+  P_KF_HOLD,
+  P_LHOLD,
+  P_KF_FIXED,
+  P_KF_ROOT,
+  P_DIG_KF_ROOT_0,
+  P_DIG_KF_ROOT_1,
+  P_DIG_KF_ROOT_2,
   P_COUNT };
 static const param_t k_params[P_COUNT] = {
   {"mode", 0, 1, 0, k_opts0},
@@ -381,6 +391,16 @@ static const param_t k_params[P_COUNT] = {
   {"nm_sd", 0, 127, 38, 0},
   {"nm_hh", 0, 127, 42, 0},
   {"nm_oh", 0, 127, 46, 0},
+  {"kf_mono", 0, 1, 0, k_opts3},
+  {"kf_poly", 0, 1, 0, k_opts3},
+  {"kf_chord", 0, 1, 0, k_opts3},
+  {"kf_hold", 0, 1, 0, k_opts3},
+  {"lhold", 0, 6, 0, 0},
+  {"kf_fixed", 0, 1, 0, k_opts3},
+  {"kf_root", 0, 127, 60, 0},
+  {"dig_kf_root_0", 0, 10, 10, 0},
+  {"dig_kf_root_1", 0, 10, 6, 0},
+  {"dig_kf_root_2", 0, 10, 0, 0},
 };
 #define NDEST 28
 /* LFO TARGET option -> parameter (-1 = OFF) */
@@ -416,7 +436,7 @@ static const int k_mod_map[NMOD][2] = {
   {P_MOD_ROT_HH, P_ROT_HH},
   {P_MOD_ROT_OH, P_ROT_OH},
 };
-#define NDIGD 24
+#define NDIGD 25
 /* {displayed knob, first digit mirror, digits, kind 0 int / 1 Hz} */
 static const int k_dig[NDIGD][4] = {
   {P_MAP_X, P_DIG_MAP_X_0, 3, 0},
@@ -443,4 +463,5 @@ static const int k_dig[NDIGD][4] = {
   {P_LFO2_RATE, P_DIG_LFO2_RATE_0, 4, 1},
   {P_LFO3_RATE, P_DIG_LFO3_RATE_0, 4, 1},
   {P_LFO4_RATE, P_DIG_LFO4_RATE_0, 4, 1},
+  {P_KF_ROOT, P_DIG_KF_ROOT_0, 3, 0},
 };

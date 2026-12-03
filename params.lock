@@ -182,3 +182,13 @@ nm_bd
 nm_sd
 nm_hh
 nm_oh
+kf_mono
+kf_poly
+kf_chord
+kf_hold
+lhold
+kf_fixed
+kf_root
+dig_kf_root_0
+dig_kf_root_1
+dig_kf_root_2
