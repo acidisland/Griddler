@@ -18,13 +18,13 @@ on:
 
 jobs:
   vst:
-    uses: open-mpc/mpc-vst-plugins/.github/workflows/vst-release.yml@f4a935947049687e6307bbf3a48d4498194424da
+    uses: open-mpc/mpc-vst-plugins/.github/workflows/vst-release.yml@57461f8305ca9474c0e3346d5f2efd3cfad6c330
     permissions:
       contents: write
     with:
       tag: v${{ inputs.version }}
       version: ${{ inputs.version }}
-      tools_ref: f4a935947049687e6307bbf3a48d4498194424da
+      tools_ref: 57461f8305ca9474c0e3346d5f2efd3cfad6c330
       vst_dir: .
       build: bash "$MPC_VST/tools/build_port.sh" vst.json
       host_test: '"$MPC_VST/tools/test_port.sh" vst.json'
