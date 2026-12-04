@@ -505,7 +505,7 @@ def push_buttons():
 def key_svgs():
     """Two-state keys for the choices with few options: a matte aluminium plate when off; when on, black soft-touch rubber (like the
     knobs) with a green LED bar lit along its top edge. The legend is drawn by MPC: dark on the plate, white on the rubber."""
-    for legend, on in [(lg, o) for lg in ("", "MONO", "POLY", "CHORD") for o in (False, True)]:
+    for legend, on in [(lg, o) for lg in ("", "MONO", "POLY", "FIXED") for o in (False, True)]:
         if on:                                   # pressed into the panel: darker, shadow falling from the top and left edges, lit lip at the bottom
             body = ('<rect x="1.5" y="3" width="117" height="55" rx="7" fill="url(#f)" stroke="#565e62" stroke-width="1.4"/>'
                     '<clipPath id="c"><rect x="1.5" y="3" width="117" height="55" rx="7"/></clipPath><g clip-path="url(#c)">'
@@ -574,7 +574,7 @@ def note_strips():
     def sharp(dr, ox):
         for dx in (5, 11): dr.rectangle([(ox + dx + 1.5) * S, 3 * S, (ox + dx + 3.3) * S, 22 * S], fill=rgb + (255,))
         for yy in (9.5, 15.5): dr.polygon([((ox + 2.5) * S, (yy + 2.6) * S), ((ox + 17.5) * S, (yy - 1.2) * S), ((ox + 17.5) * S, (yy + 1.0) * S), ((ox + 2.5) * S, (yy + 4.8) * S)], fill=rgb + (255,))
-    im = Image.new("RGBA", (3 * CELLW, CELLH * 128), (0, 0, 0, 0))
+    im = Image.new("RGBA", (3 * CELLW, CELLH * 129), (0, 0, 0, 0))   # frame 128: blank (a silent voice)
     for n in range(128):
         pc, octv = NAMES[n % 12], n // 12 - 2
         lit = Image.new("RGBA", (3 * CELLW * S, CELLH * S), (0, 0, 0, 0)); dr = ImageDraw.Draw(lit)
@@ -611,8 +611,8 @@ def chip(label, kind, small=False):
     return fn, w, h
 
 def text_svg(fn, w, h, lines):
-    body = "".join('<text x="%g" y="%g" style="font-family:var(--font);font-weight:%d;font-size:%dpx;letter-spacing:.04em;fill:%s">%s</text>' % (x, y, wt, sz, col, t.replace("&", "&amp;"))
-                   for x, y, sz, wt, col, t in lines)
+    body = "".join('<text x="%g" y="%g"%s style="font-family:var(--font);font-weight:%d;font-size:%dpx;letter-spacing:.04em;fill:%s">%s</text>' % (it[0], it[1], ' text-anchor="middle"' if len(it) > 6 else "", it[3], it[2], it[4], it[5].replace("&", "&amp;"))
+                   for it in lines)
     out(fn, '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">%s</svg>' % (w, h, w, h, body))
 
 HEADER = """# Griddler for MPC: matte aluminium, rubber-grip knobs with coloured caps, green LEDs, 7-segment windows, dropdown menus.
@@ -649,18 +649,18 @@ class Page:
         self.raw('frame x=%d y=%d w=%d h=%d title=" "' % (x, y, w, h), when)
         if title:
             fn, cw, ch = chip(title, kind); self.raw("art file=%s x=%d y=%d w=%d h=%d" % (fn, x + 14, y + 12, cw, ch), when)
-    def label(self, cx, cy, text, kind="grey", when=None):
-        fn, cw, ch = chip(text, kind, small=True); self.raw("art file=%s x=%d y=%d w=%d h=%d" % (fn, cx - cw // 2, cy - ch // 2, cw, ch), when)
+    def label(self, cx, cy, text, kind="grey", when=None, big=False):
+        fn, cw, ch = chip(text, kind, small=not big); self.raw("art file=%s x=%d y=%d w=%d h=%d" % (fn, cx - cw // 2, cy - ch // 2, cw, ch), when)
     def dots(self, x1, y1, x2, y2, when=None): self.deco.setdefault((self.bank, when), []).append((x1, y1, x2, y2))
     def art(self, f, x, y, w, h, when=None): self.raw("art file=%s x=%d y=%d w=%d h=%d" % (f, x, y, w, h), when)
-    def knob(self, cx, cy, r, label, key, bw=0, when=None, gap=44):
+    def knob(self, cx, cy, r, label, key, bw=0, when=None, gap=44, nowin=False):
         col = color_of(key); windowed = DIGITS and any(k == key for k, _ in DISPLAYED)   # no window: MPC's own value text shows
         b = 2 * r + 8 + 16                              # ring box: 8 px margin each side for the live-value line
         if RINGS and key in MOD_TARGETS:                # the live-value line goes first: whatever is drawn after it takes the touches
             self.raw("meter cx=%d cy=%d w=%d h=%d key=mod_%s strip=images/ring_%d.png frames=%d" % (cx, cy, b, b, key, b, RING_FRAMES), when); self.rings.add(b)
         self.raw('knob cx=%d cy=%d r=%d label="%s" key=%s img=images/knob_%s.svg base=images/knob_ticks.svg vs=%d ink_dim=%s%s'
                  % (cx, cy, r, label, key, col, 8 if windowed else 22, AL if windowed else INK, " bw=%d" % bw if bw else ""), when)
-        if DIGITS and any(k == key for k, _ in DISPLAYED):
+        if DIGITS and not nowin and any(k == key for k, _ in DISPLAYED):
             kd = next(kd for k, kd in DISPLAYED if k == key); n = ndig(key, kd); wx, wy = cx, cy + r + gap
             self.art("images/win_%d.svg" % n, wx - (n * CELLW + 14) // 2, wy - WINH // 2, n * CELLW + 14, WINH, when)
             for i in range(n):
@@ -680,7 +680,7 @@ class Page:
         flat = []
         for c in cols: flat += (list(c) + ["-"] * 4)[:4]
         while flat and flat[-1] == "-": flat.pop()
-        self.qsets.append((title or self.name, flat))
+        self.qsets.append((title or self.name, flat or ["-"]))   # a page with no parameters (ABOUT) still needs its Q-Link page name
     def decos(self):
         res = []
         for (bank, when), segs in self.deco.items():
@@ -758,49 +758,90 @@ def build_pages():
             cols += [[pre + "depth", pre + "wave", pre + "rate", pre + "div"], [pre + "sync", pre + "dest"]]
         p.qlinks(cols, p.bank)
     p.bank = None; P.append(p)
-    p = Page("SETUP")
+    p = Page("MIDI"); p.bank = "MIDI"
     p.frame(10, Y1, 800, H1, "NOTE NUMBERS")
     for cx, v in zip(row_xs(10, 800, NS), VOICES):
         p.knob(cx, CY1, R_BIG, v, L(v) + "_note", bw=130, gap=56)            # windows centred between the label and the frame bottom
         wy, ww = CY1 + R_BIG + 56 + 46, 3 * CELLW + 14                         # the note name below the number window, same size: C1, F#1 ...
         p.art("images/win_3.svg", cx - ww // 2, wy - WINH // 2, ww, WINH)
-        p.raw("meter cx=%d cy=%d w=%d h=%d key=nm_%s strip=images/notename.png frames=128" % (cx, wy, 3 * CELLW, CELLH, L(v)))
+        p.raw("meter cx=%d cy=%d w=%d h=%d key=nm_%s strip=images/notename.png frames=129" % (cx, wy, 3 * CELLW, CELLH, L(v)))
     p.frame(820, Y1, 450, H1, "MIDI")
-    KY = 190                                                                   # the top row of the MIDI frame: two small knobs with a window, RESOLUTION, FIXED
-    p.knob(887, KY, R_SMALL, "CHANNEL", "channel", bw=100)
-    p.knob(1003, KY, R_SMALL, "ROOT", "kf_root", bw=100)
-    p.label(1119, 154, "RESOLUTION", "grey"); p.raw('enum_h cx=1119 cy=192 label="" key=resolution sw=90 sh=40 img=images/key_off.svg img_on=images/key_on.svg')
-    p.label(1222, 148, "FIXED", "grey")
-    p.raw('toggle cx=1222 cy=196 label="" key=kf_fixed img=images/pbtn_off.svg img_on=images/pbtn_on.svg w=64 h=64 ns=0')
-    p.label(1003, 306, "KEY FOLLOW", "grey")                                   # one row along the bottom of the MIDI frame
-    for cx, t in ((887, "mono"), (1003, "poly"), (1119, "chord")):
-        p.raw('toggle cx=%d cy=350 label="" key=kf_%s img=images/key_%s_off.svg img_on=images/key_%s_on.svg w=90 h=40 ns=0' % (cx, t, t, t))
-    p.label(1222, 306, "HOLD", "grey")
-    p.raw("meter cx=1222 cy=350 w=64 h=64 key=lhold strip=images/btn_light.png frames=%d" % LIGHT_FRAMES)   # the LED inside the button (first: the button takes the touches)
-    p.raw('toggle cx=1222 cy=350 label="" key=kf_hold img=images/pbtn_off.svg img_on=images/pbtn_on.svg w=64 h=64 ns=0')
-    p.frame(10, Y2, 620, H2, "SETUP"); p.art("images/setup.svg", 10, Y2, 620, H2)
-    p.frame(640, Y2, 630, H2, "THANK YOU"); p.art("images/about.svg", 640, Y2, 630, H2)
-    p.qlinks([[L(v) + "_note" for v in VOICES], ["channel", "resolution"], ["kf_mono", "kf_poly", "kf_chord", "kf_hold"], ["kf_root", "kf_fixed"]])
+    p.knob(959, CY1 + 22, R_BIG, "CHANNEL", "channel", bw=130, gap=56)   # the two controls centred in the frame, both sides and top to bottom
+    p.label(1147, 190, "RESOLUTION", "grey"); p.raw('enum_v cx=1147 cy=262 label="" key=resolution sw=98 sh=41 img=images/key_off.svg img_on=images/key_on.svg')   # stacked: more room across the frame
+    # KEY FOLLOW: under each note column what that voice follows (IN) and sends (OUT); the buttons and the ROOT knob on the right.
+    p.frame(10, Y2, 1260, H2, "KEY FOLLOW", "turq")
+    BCW, BCH, BWW, BWH, BGAP = 24, 35, 82, 43, 52                           # the KEY FOLLOW windows: a little larger than the note-number ones
+    def notewin(cx, cy, k):                                                   # number window with the note name under it, both read from nm_<k>
+        for dy in (0, BGAP): p.art("images/win_3.svg", cx - BWW // 2, cy + dy - BWH // 2, BWW, BWH)
+        for i in range(3): p.raw("meter cx=%d cy=%d w=%d h=%d key=dig_nm_%s_%d strip=images/digits_white_i.png frames=11" % (cx + (i - 1) * BCW, cy, BCW, BCH, k, i))
+        p.raw("meter cx=%d cy=%d w=%d h=%d key=nm_%s strip=images/notename.png frames=129" % (cx, cy + BGAP, 3 * BCW, BCH, k))
+    for cx, v in zip(row_xs(10, 800, NS), VOICES):
+        notewin(cx - 46, 533, "in_" + L(v)); notewin(cx + 46, 533, "out_" + L(v))
+        p.label(cx - 46, 640, "IN", "grey", big=True); p.label(cx + 46, 640, "OUT", "grey", big=True)
+    p.art("images/kflab.svg", 10, Y2, 1260, H2)   # the voice names, plain like the note-number labels
+    KB = 'toggle cx=%d cy=%d label="" key=kf_%s img=images/key_%s_off.svg img_on=images/key_%s_on.svg w=112 h=46 ns=0'
+    p.raw(KB % (925, 440, "mono", "mono", "mono")); p.raw(KB % (925, 492, "poly", "poly", "poly"))   # MONO, POLY and HOLD stacked, neither mode pressed = off (Q-Link 1 switches OFF / MONO / POLY)
+    p.raw("meter cx=925 cy=559 w=64 h=64 key=lhold strip=images/btn_light.png frames=%d" % LIGHT_FRAMES)   # the LED inside the button (first: the button takes the touches)
+    p.raw('toggle cx=925 cy=559 label="" key=kf_hold img=images/pbtn_off.svg img_on=images/pbtn_on.svg w=64 h=64 ns=0')
+    p.label(925, 640, "HOLD", "grey", big=True)
+    p.raw(KB % (1080, 466, "fixed", "fixed", "fixed"))                                                   # FIXED over its ROOT knob, the note windows beside it
+    p.knob(1080, 559, R_SMALL, "", "kf_root", bw=100, nowin=True)
+    p.label(1080, 640, "ROOT", "pink", big=True)
+    for dy in (0, BGAP): p.art("images/win_3.svg", 1195 - BWW // 2, 533 + dy - BWH // 2, BWW, BWH)
+    for i in range(3): p.raw("meter cx=%d cy=%d w=%d h=%d key=dig_kf_root_%d strip=images/digits_white_i.png frames=11" % (1195 + (i - 1) * BCW, 533, BCW, BCH, i))
+    p.raw("meter cx=%d cy=%d w=%d h=%d key=nm_root strip=images/notename.png frames=129" % (1195, 533 + BGAP, 3 * BCW, BCH))
+    p.qlinks([[L(v) + "_note" for v in VOICES], ["channel", "resolution"], ["kf_mode", "kf_hold", "kf_fixed", "kf_root"]], "MIDI")
+    p.bank = "ABOUT"
+    p.frame(10, Y1, 620, H1, "SETUP", "pink"); p.art("images/setup.svg", 10, Y1, 620, H1)
+    p.frame(640, Y1, 630, H1, "KEY FOLLOW", "turq"); p.art("images/kfhelp.svg", 640, Y1, 630, H1)
+    p.frame(10, Y2, 1260, H2, "THANK YOU"); p.art("images/about.svg", 10, Y2, 1260, H2)
+    p.art("images/kofi_qr.png", 1020, Y2 + 44, 236, 236)
+    p.qlinks([], "ABOUT")
+    p.bank = None
     P.append(p)
     return P
+
+
+def check_lock():
+    """Saved projects store parameters by position: a released parameter must never move or vanish. params.lock (the committed order) must stay a prefix of the new list."""
+    try: old = open("params.lock").read().split()
+    except OSError: return
+    if KEYS[:len(old)] != old:
+        bad = next((i for i, k in enumerate(old) if i >= len(KEYS) or KEYS[i] != k), 0)
+        raise SystemExit("params.lock: released parameter %d (%s) moved or was removed (now %s). Only append new parameters at the end." % (bad, old[bad], KEYS[bad] if bad < len(KEYS) else "gone"))
 
 def write_assets(pages):
     aluminium(); ornament_svgs(); key_svgs(); knob_svgs(); led_strip(); push_buttons(); digit_strips(); window_svgs(); note_strips()
     ring_strips({s for pg in pages for s in pg.rings}); field_svgs({s for pg in pages for s in pg.fields})
     ink, dim = "#" + INK, "#3d464a"
-    text_svg("images/setup.svg", 620, H2, [(34, 82, 21, 700, "#1db4c6", "PLAYS OTHER TRACKS"),
-        (34, 118, 19, 600, ink, "1  PREFERENCES > MIDI: TRACK ON FOR GRIDDLER MIDI OUT"),
-        (34, 150, 19, 600, ink, "2  DRUM TRACK: MIDI INPUT PORT = THAT PORT, MONITOR = IN"),
-        (34, 182, 19, 600, ink, "3  NOT ON GRIDDLER'S OWN TRACK"), (34, 214, 19, 600, ink, "4  PRESS PLAY: IT FOLLOWS MPC'S TEMPO AND BAR"),
-        (34, 256, 19, 700, "#1db4c6", "KEY FOLLOW: KEYS PLAYED ON GRIDDLER'S TRACK STEER IT")])
-    text_svg("images/about.svg", 630, H2, [(34, 98, 24, 700, ink, "GRIDDLER"), (34, 124, 16, 600, dim, "BY ACID ISLAND  ·  GPL-3.0"),
-        (34, 164, 17, 600, ink, "THANK YOU, ÉMILIE GILLET, FOR GRIDS AND FOR"), (34, 188, 17, 600, ink, "SHARING IT AS OPEN SOURCE."),
-        (34, 226, 17, 600, ink, "THANK YOU, SAUSTIN2010, FOR DRUM MAP.")])
+    cy_, dm = "#1db4c6", dim
+    pk, tl = "#c4154f", "#087d8c"
+    text_svg("images/kflab.svg", 1260, H2, [(cx - 10 + dx, 487 - Y2, 22, 400, ink, v, "m") for cx, v in zip((110, 310, 510, 710), VOICES) for dx in (0, 0.2)])   # regular weight drawn twice, a hair apart: the weight of the knob labels
+    from PIL import Image
+    Image.open("tools/assets/kofi_qr_src.png").resize((236, 236), Image.NEAREST).save("images/kofi_qr.png")
+    text_svg("images/setup.svg", 620, H1, [(34, 90, 26, 700, pk, "Plays other tracks"),
+        (34, 128, 21, 600, ink, "1   Preferences > MIDI: turn the track on"),
+        (34, 162, 21, 600, ink, "2   Drum track: MIDI input = that port, monitor = In"),
+        (34, 196, 21, 600, ink, "3   Not on Griddler's own track"), (34, 230, 21, 600, ink, "4   Press play: it follows MPC's tempo and bar"),
+        (34, 266, 17, 600, tl, "Note numbers, channel and Key Follow are on the MIDI page")])
+    kf = [("MONO", "First key is home; other keys move the kit", pk), ("FIXED", "The ROOT note is home instead", pk),
+          ("POLY", "Each key takes the lowest free voice", tl),
+          ("HOLD", "Keys keep sounding after you let go", ink)]
+    items = [(34, 90, 26, 700, tl, "Played on Griddler's own track")]
+    for n, (nm, d, c) in enumerate(kf): items += [(34, 128 + n * 31, 21, 700, c, nm), (124, 128 + n * 31, 21, 600, ink, d)]
+    items.append((34, 276, 16, 600, dim, "One of mono or poly at a time. Hold works with either."))
+    text_svg("images/kfhelp.svg", 630, H1, items)
+    text_svg("images/about.svg", 1260, H2, [(34, 96, 30, 700, tl, "Griddler is free and open source"), (34, 134, 24, 700, pk, "Thanks for playing!"),
+        (34, 178, 20, 600, ink, "Thank you, Émilie Gillet, for Grids and for"), (34, 204, 20, 600, ink, "sharing it as open source."),
+        (34, 238, 20, 600, ink, "Thank you, saustin2010, for Drum Map."), (34, 272, 16, 600, dim, "By Acid Island  ·  GPL-3.0"),
+        (660, 96, 22, 600, ink, "If it helps your music, you are"), (660, 124, 22, 600, ink, "welcome to buy me a coffee:"),
+        (660, 188, 32, 700, pk, "ko-fi.com/acidisland"), (660, 224, 18, 600, dim, "or scan the code")])
+
 
 if __name__ == "__main__":
     pages = build_pages()
     os.makedirs(os.path.join(ROOT, "images"), exist_ok=True)
-    out("src/griddler_params.h", c_header()); out("params.json", params_json()); out("params.lock", "\n".join(KEYS) + "\n")
+    out("src/griddler_params.h", c_header()); out("params.json", params_json()); check_lock(); out("params.lock", "\n".join(KEYS) + "\n")
     out("layout.conf", HEADER + "\n" + "\n".join(pg.text() for pg in pages))
     write_assets(pages)
     print("params: %d, tabs: %d" % (len(PARAMS), len(pages)))

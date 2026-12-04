@@ -27,6 +27,7 @@ LFOs are sampled once per step, only when their depth is above 0; no allocation,
 
 ## Green LEDs
 
+- **Key Follow** (MIDI page): keys played on Griddler's own track steer the kit. MONO, POLY and CHORD (one at a time, all off by default) and HOLD, which works together with any of them. MONO: the first key played is home (the kit as set), or the ROOT note when FIXED is on; other keys move all four voices up or down by the distance from home, the newest held key wins, no key held is silent. POLY: each key takes the lowest free voice (BD, SD, HH, OH); letting go of a key frees only its voice, and the next key takes that voice while the other keys keep theirs; a fifth key with four held is ignored. CHORD: like POLY, but keys pressed together are sorted by pitch, lowest to the lowest free voice. HOLD keeps the keys sounding after release until the next key with none down. A voice plays only while its key is held.
 - **FILL LEDs**: one per voice under the FILL knobs, lit when that voice plays (hold ~120 ms, then fade).
 - **Live-value line**: on every knob an LFO can reach, a longer, bolder black line on the tick ring shows the live value (knob + LFOs). The coloured pointer stays on the knob setting.
 - **Number windows**: 7-segment digits are filmstrips (one per digit) driven by hidden read-only parameters `dig_*`; `mod_*` and `led_*` are likewise read-only and not saved.

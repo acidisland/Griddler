@@ -1726,15 +1726,6 @@
    "default": 0
   },
   {
-   "key": "kf_chord",
-   "name": "CHORD",
-   "options": [
-    "OFF",
-    "ON"
-   ],
-   "default": 0
-  },
-  {
    "key": "kf_hold",
    "name": "HOLD",
    "options": [
@@ -1792,6 +1783,280 @@
    "max": 10,
    "default": 0,
    "display": "int"
+  },
+  {
+   "key": "nm_root",
+   "name": "~NOTE NAME ROOT",
+   "min": 0,
+   "max": 127,
+   "default": 60,
+   "display": "int"
+  },
+  {
+   "key": "nm_in_bd",
+   "name": "~IN BD",
+   "min": 0,
+   "max": 128,
+   "default": 128,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_in_bd_0",
+   "name": "~nm_in_bd D0",
+   "min": 0,
+   "max": 10,
+   "default": 10,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_in_bd_1",
+   "name": "~nm_in_bd D1",
+   "min": 0,
+   "max": 10,
+   "default": 10,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_in_bd_2",
+   "name": "~nm_in_bd D2",
+   "min": 0,
+   "max": 10,
+   "default": 10,
+   "display": "int"
+  },
+  {
+   "key": "nm_in_sd",
+   "name": "~IN SD",
+   "min": 0,
+   "max": 128,
+   "default": 128,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_in_sd_0",
+   "name": "~nm_in_sd D0",
+   "min": 0,
+   "max": 10,
+   "default": 10,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_in_sd_1",
+   "name": "~nm_in_sd D1",
+   "min": 0,
+   "max": 10,
+   "default": 10,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_in_sd_2",
+   "name": "~nm_in_sd D2",
+   "min": 0,
+   "max": 10,
+   "default": 10,
+   "display": "int"
+  },
+  {
+   "key": "nm_in_hh",
+   "name": "~IN HH",
+   "min": 0,
+   "max": 128,
+   "default": 128,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_in_hh_0",
+   "name": "~nm_in_hh D0",
+   "min": 0,
+   "max": 10,
+   "default": 10,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_in_hh_1",
+   "name": "~nm_in_hh D1",
+   "min": 0,
+   "max": 10,
+   "default": 10,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_in_hh_2",
+   "name": "~nm_in_hh D2",
+   "min": 0,
+   "max": 10,
+   "default": 10,
+   "display": "int"
+  },
+  {
+   "key": "nm_in_oh",
+   "name": "~IN OH",
+   "min": 0,
+   "max": 128,
+   "default": 128,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_in_oh_0",
+   "name": "~nm_in_oh D0",
+   "min": 0,
+   "max": 10,
+   "default": 10,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_in_oh_1",
+   "name": "~nm_in_oh D1",
+   "min": 0,
+   "max": 10,
+   "default": 10,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_in_oh_2",
+   "name": "~nm_in_oh D2",
+   "min": 0,
+   "max": 10,
+   "default": 10,
+   "display": "int"
+  },
+  {
+   "key": "nm_out_bd",
+   "name": "~OUT BD",
+   "min": 0,
+   "max": 128,
+   "default": 36,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_out_bd_0",
+   "name": "~nm_out_bd D0",
+   "min": 0,
+   "max": 10,
+   "default": 10,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_out_bd_1",
+   "name": "~nm_out_bd D1",
+   "min": 0,
+   "max": 10,
+   "default": 3,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_out_bd_2",
+   "name": "~nm_out_bd D2",
+   "min": 0,
+   "max": 10,
+   "default": 6,
+   "display": "int"
+  },
+  {
+   "key": "nm_out_sd",
+   "name": "~OUT SD",
+   "min": 0,
+   "max": 128,
+   "default": 38,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_out_sd_0",
+   "name": "~nm_out_sd D0",
+   "min": 0,
+   "max": 10,
+   "default": 10,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_out_sd_1",
+   "name": "~nm_out_sd D1",
+   "min": 0,
+   "max": 10,
+   "default": 3,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_out_sd_2",
+   "name": "~nm_out_sd D2",
+   "min": 0,
+   "max": 10,
+   "default": 8,
+   "display": "int"
+  },
+  {
+   "key": "nm_out_hh",
+   "name": "~OUT HH",
+   "min": 0,
+   "max": 128,
+   "default": 42,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_out_hh_0",
+   "name": "~nm_out_hh D0",
+   "min": 0,
+   "max": 10,
+   "default": 10,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_out_hh_1",
+   "name": "~nm_out_hh D1",
+   "min": 0,
+   "max": 10,
+   "default": 4,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_out_hh_2",
+   "name": "~nm_out_hh D2",
+   "min": 0,
+   "max": 10,
+   "default": 2,
+   "display": "int"
+  },
+  {
+   "key": "nm_out_oh",
+   "name": "~OUT OH",
+   "min": 0,
+   "max": 128,
+   "default": 46,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_out_oh_0",
+   "name": "~nm_out_oh D0",
+   "min": 0,
+   "max": 10,
+   "default": 10,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_out_oh_1",
+   "name": "~nm_out_oh D1",
+   "min": 0,
+   "max": 10,
+   "default": 4,
+   "display": "int"
+  },
+  {
+   "key": "dig_nm_out_oh_2",
+   "name": "~nm_out_oh D2",
+   "min": 0,
+   "max": 10,
+   "default": 6,
+   "display": "int"
+  },
+  {
+   "key": "kf_mode",
+   "name": "KEY FOLLOW",
+   "options": [
+    "OFF",
+    "MONO",
+    "POLY"
+   ],
+   "default": 0
   }
  ]
 }

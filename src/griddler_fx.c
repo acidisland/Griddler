@@ -92,9 +92,8 @@ typedef struct {
   int sr;                   /* audio sample rate, from tick() */
   int led_t[NV];            /* samples until each LED steps down */
   int mir_t;                /* samples until the live-value mirrors are next refreshed */
-  int xpose, root;          /* KEY FOLLOW transpose: semitones every note is moved by, and the home key (-1: none yet) */
-  int pn[NV], pcount;       /* KEY FOLLOW poly / chord: the keys taken so far for BD, SD, HH, OH (pcount of them) */
-  int gstart, gn; double gt0; int gk[NV];   /* chord: where the current group of near-simultaneous keys starts, its keys, when it opened */
+  int xpose, root;          /* KEY FOLLOW (MONO): semitones every note is moved by, and the home key (-1: none yet) */
+  int pn[NV]; unsigned char sact[NV];   /* KEY FOLLOW poly: the key each voice (BD, SD, HH, OH) plays, and whether that slot is taken */
   uint8_t down[128], held[128];   /* keys physically down / keys sounding (the same, unless HOLD latches them) */
   int ndown, stack[16], nheld;    /* count of keys down; the sounding keys in the order they went down */
   int hold_t;               /* samples left of the HOLD light's beat pulse */
@@ -115,6 +114,7 @@ static void digits_for(int kind, int val, int nd, int out[8]) {
     else snprintf(s, sizeof s, "%.0f", hz);
   } else snprintf(s, sizeof s, "%d", val);
   for (int i = 0; i < nd; ++i) out[i] = 10;
+  if (kind == 2 && val > 127) return;   /* kind 2: 128 = blank window (a silent voice's IN / OUT) */
   int digs = 0; for (const char *c = s; *c; ++c) if (*c != '.') ++digs;
   int pos = nd - digs; if (pos < 0) pos = 0;
   for (const char *c = s; *c; ++c) {
@@ -245,33 +245,33 @@ static void update_lights(grid_t *g) {
  * pressed with none down).
  * MONO:      (FIXED ROOT off) the first key played after switching on is "home": the kit sounds as set. Other keys move all four notes by (key - home). With FIXED ROOT on, home is the ROOT note instead.
  *            The newest held key wins; letting go of it falls back to the key still held. No key held: silent.
- * POLY:      the first four keys take BD, SD, HH, OH in the order played. A key with none held, or a fifth key, starts a new set.
- * CHORD:     like POLY, but keys pressed within 30 ms of the group's first key are ordered by pitch, lowest to BD.
- * Unassigned voices are silent. */
+ * POLY:      each key takes the lowest free voice (BD, SD, HH, OH). Letting go of a key frees only its voice, and the next key pressed
+ *            takes that voice while the other keys keep theirs. A fifth key with all four held is ignored.
+ * Unassigned voices are silent. The IN / OUT windows (nm_in_*, nm_out_*) show, per voice, the key it follows and the note it sends (blank: silent). */
 #define MAXHELD 16
-#define CHORD_MS 30
 static int home_key(const grid_t *g) { return g->v[P_KF_FIXED] ? g->v[P_KF_ROOT] : g->root; }   /* MONO: the key that plays the kit as set */
-static int key_mode(const grid_t *g) { return g->v[P_KF_MONO] ? 1 : g->v[P_KF_POLY] ? 2 : g->v[P_KF_CHORD] ? 3 : 0; }
+static int key_mode(const grid_t *g) { return g->v[P_KF_MONO] ? 1 : g->v[P_KF_POLY] ? 2 : 0; }
 static int eff_note(const grid_t *g, int voice, int base) {
   int mode = key_mode(g), n = base;
   if (mode == 1) n = base + g->xpose;
-  else if (mode >= 2 && voice < g->pcount) n = g->pn[voice];
+  else if (mode == 2 && g->sact[voice]) n = g->pn[voice];
   return clampi(n, 0, 127);
 }
 static int key_gate(const grid_t *g, int voice) {   /* may this voice play now? */
   int mode = key_mode(g);
   if (mode == 1) return g->nheld > 0;
-  if (mode >= 2) return voice < g->pcount && g->held[g->pn[voice] & 127];
+  if (mode == 2) return g->sact[voice] && g->held[g->pn[voice] & 127];
   return 1;
 }
 static void key_reset(grid_t *g) {   /* a new mode starts from the notes as set */
-  g->xpose = 0; g->root = -1; g->pcount = 0; g->gn = 0; g->gstart = 0; g->nheld = 0;
+  g->xpose = 0; g->root = -1; memset(g->sact, 0, sizeof g->sact); g->nheld = 0;
   memset(g->held, 0, sizeof g->held);
 }
 static void key_unhold(grid_t *g) {   /* HOLD turned off: only the keys still physically down keep sounding */
   int j = 0;
   for (int i = 0; i < g->nheld; ++i) { if (g->down[g->stack[i]]) g->stack[j++] = g->stack[i]; else g->held[g->stack[i]] = 0; }
   g->nheld = j;
+  for (int v = 0; v < NV; ++v) if (g->sact[v] && !g->held[g->pn[v] & 127]) g->sact[v] = 0;
   if (key_mode(g) == 1 && g->nheld > 0 && home_key(g) >= 0) g->xpose = g->stack[g->nheld - 1] - home_key(g);
 }
 static void key_in(grid_t *g, int key, int down) {
@@ -281,7 +281,7 @@ static void key_in(grid_t *g, int key, int down) {
     if (!g->down[key]) { g->down[key] = 1; ++g->ndown; }
     int mode = key_mode(g);
     if (!mode) return;
-    if (g->v[P_KF_HOLD] && fresh) { g->nheld = 0; memset(g->held, 0, sizeof g->held); }   /* HOLD: a new gesture replaces the latched keys */
+    if (g->v[P_KF_HOLD] && fresh) { g->nheld = 0; memset(g->held, 0, sizeof g->held); memset(g->sact, 0, sizeof g->sact); }   /* HOLD: a new gesture replaces the latched keys */
     if (g->held[key]) {                                          /* pressed again while sounding: newest again */
       int j = 0; for (int i = 0; i < g->nheld; ++i) if (g->stack[i] != key) g->stack[j++] = g->stack[i];
       g->nheld = j;
@@ -292,16 +292,13 @@ static void key_in(grid_t *g, int key, int down) {
       if (g->root < 0) g->root = key;   /* (unused while FIXED ROOT is on) */
       g->xpose = key - home_key(g);
     } else {
-      if (g->pcount >= NV || g->nheld <= 1) { g->pcount = 0; g->gn = 0; }   /* a new chord with none held, or a fifth key: a new set */
-      int in_group = mode == 3 && g->gn > 0 && g->now - g->gt0 <= (double)g->sr * CHORD_MS / 1000.0 && g->gstart + g->gn == g->pcount;
-      if (!in_group) { g->gstart = g->pcount; g->gn = 0; g->gt0 = g->now; }
-      if (g->gstart + g->gn < NV) {
-        g->gk[g->gn++] = key;
-        if (mode == 3)                                           /* order the group by pitch, lowest first */
-          for (int i = g->gn - 1; i > 0 && g->gk[i] < g->gk[i - 1]; --i) { int t = g->gk[i]; g->gk[i] = g->gk[i - 1]; g->gk[i - 1] = t; }
-        for (int i = 0; i < g->gn; ++i) g->pn[g->gstart + i] = g->gk[i];
-        g->pcount = g->gstart + g->gn;
+      int have = 0; for (int v = 0; v < NV; ++v) if (g->sact[v] && g->pn[v] == key) have = 1;
+      int free_v = -1; for (int v = 0; v < NV && free_v < 0; ++v) if (!g->sact[v]) free_v = v;
+      if (have || free_v < 0) {   /* already has a voice, or all four are taken: this key adds nothing and nothing else changes */
+        if (!have) { g->held[key] = 0; int j = 0; for (int i = 0; i < g->nheld; ++i) if (g->stack[i] != key) g->stack[j++] = g->stack[i]; g->nheld = j; }
+        return;
       }
+      g->pn[free_v] = key; g->sact[free_v] = 1;
     }
   } else {
     if (g->down[key]) { g->down[key] = 0; --g->ndown; }
@@ -309,7 +306,28 @@ static void key_in(grid_t *g, int key, int down) {
     g->held[key] = 0;
     int j = 0; for (int i = 0; i < g->nheld; ++i) if (g->stack[i] != key) g->stack[j++] = g->stack[i];
     g->nheld = j;
+    for (int v = 0; v < NV; ++v) if (g->sact[v] && g->pn[v] == key) g->sact[v] = 0;   /* its voice is free for the next key */
     if (key_mode(g) == 1 && g->nheld > 0 && home_key(g) >= 0) g->xpose = g->stack[g->nheld - 1] - home_key(g);
+  }
+}
+
+static const int I_NMIN[NV]  = {P_NM_IN_BD, P_NM_IN_SD, P_NM_IN_HH, P_NM_IN_OH};
+static const int I_NMOUT[NV] = {P_NM_OUT_BD, P_NM_OUT_SD, P_NM_OUT_HH, P_NM_OUT_OH};
+static void set_mirror(grid_t *g, int idx, int val) {
+  if (g->v[idx] == val) return;
+  g->v[idx] = val; ++g->rev;
+  for (int d = 0; d < NDIGD; ++d) if (k_dig[d][0] == idx) update_digits(g, d);
+}
+/* the IN / OUT windows: per voice, the key it follows and the note it sends; blank while it is silent; key follow off: no IN, OUT = the note as set */
+static void kf_show(grid_t *g) {
+  int mode = key_mode(g);
+  for (int v = 0; v < NV; ++v) {
+    int base = clampi(g->v[I_NOTE[v]], 0, 127), in = 128, out = base;
+    if (mode) {
+      if (!key_gate(g, v)) out = 128;
+      else { out = eff_note(g, v, base); in = mode == 1 ? g->stack[g->nheld - 1] : g->pn[v]; }
+    }
+    set_mirror(g, I_NMIN[v], in); set_mirror(g, I_NMOUT[v], out);
   }
 }
 
@@ -410,7 +428,7 @@ static void *create(const char *dir, const char *cfg) {
   g->rng = 0x2101u;
   g->sr = 44100;
   g->root = -1;
-  update_lights(g); update_mirrors(g); update_names(g);
+  update_lights(g); update_mirrors(g); update_names(g); kf_show(g);
   for (int i = 0; i < NDIGD; ++i) update_digits(g, i);
   return g;
 }
@@ -456,7 +474,7 @@ static int tick(void *p, int frames, int sr, uint8_t out[][3], int lens[], int m
     int *l = &g->v[I_LED[i]];
     if (*l > 0 && (g->led_t[i] -= frames) <= 0) { --*l; g->led_t[i] = g->sr / 20; ++g->rev; }
   }
-  if ((g->mir_t -= frames) <= 0) { g->mir_t = g->sr / MIRROR_HZ; update_mirrors(g); update_names(g); }
+  if ((g->mir_t -= frames) <= 0) { g->mir_t = g->sr / MIRROR_HZ; update_mirrors(g); update_names(g); kf_show(g); }
   update_lights(g);
   return flush(g, 0, out, lens, max, 0);
 }
@@ -474,8 +492,10 @@ static void set_param(void *p, const char *key, const char *val) {
         if (!strcasecmp(val, k_params[i].opts[o])) v = o;
     if (v < 0) v = (int)lround(atof(val));
     g->v[i] = clampi(v, k_params[i].min, k_params[i].max);
-    if (i == P_KF_MONO || i == P_KF_POLY || i == P_KF_CHORD) {   /* KEY FOLLOW: one mode at a time, each starts from the notes as set */
-      if (g->v[i]) for (int m = P_KF_MONO; m <= P_KF_CHORD; ++m) if (m != i) g->v[m] = 0;
+    if (i == P_KF_MODE) { g->v[P_KF_MONO] = g->v[i] == 1; g->v[P_KF_POLY] = g->v[i] == 2; key_reset(g); }   /* the Q-Link 1 switch: OFF / MONO / POLY */
+    if (i == P_KF_MONO || i == P_KF_POLY) {   /* the buttons: one mode at a time (none pressed = off), each starts from the notes as set */
+      if (g->v[i]) for (int m = P_KF_MONO; m <= P_KF_POLY; ++m) if (m != i) g->v[m] = 0;
+      g->v[P_KF_MODE] = g->v[P_KF_MONO] ? 1 : g->v[P_KF_POLY] ? 2 : 0;
       key_reset(g);
     }
     if (i == P_KF_HOLD && !g->v[i]) key_unhold(g);
@@ -486,6 +506,7 @@ static void set_param(void *p, const char *key, const char *val) {
     }
     ++g->rev;
     for (int d = 0; d < NDIGD; ++d) if (k_dig[d][0] == i) update_digits(g, d);
+    kf_show(g);
     return;
   }
   if (!strcmp(key, "state")) {   /* "key=value;..." */
