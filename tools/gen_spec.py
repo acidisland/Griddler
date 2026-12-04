@@ -78,7 +78,7 @@ for key, kind in DISPLAYED:
     for i in range(nd): num("dig_%s_%d" % (key, i), "~%s D%d" % (_by[key][1], i), 0, 20 if kind == 1 else 10, df[i])   # integers: no decimal-point frames
 
 # note names: a copy of each voice's note number (appended last so the order of the released parameters never changes), drawn as C1, F#1 ...
-for v, n in zip(VOICES, (36, 38, 42, 46)): num("nm_" + L(v), "~NOTE NAME " + v, 0, 127, n)
+for v, n in zip(VOICES, (36, 38, 42, 46)): num("nm_" + L(v), "~NOTE NAME " + v, 0, 128, n)
 
 # key follow (1.1.0), appended after the released parameters so saved projects load with it OFF. All four buttons off = the notes as set.
 # MONO: the first key played is "home", other keys move the kit relative to it (newest held key wins);

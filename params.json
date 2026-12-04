@@ -1679,7 +1679,7 @@
    "key": "nm_bd",
    "name": "~NOTE NAME BD",
    "min": 0,
-   "max": 127,
+   "max": 128,
    "default": 36,
    "display": "int"
   },
@@ -1687,7 +1687,7 @@
    "key": "nm_sd",
    "name": "~NOTE NAME SD",
    "min": 0,
-   "max": 127,
+   "max": 128,
    "default": 38,
    "display": "int"
   },
@@ -1695,7 +1695,7 @@
    "key": "nm_hh",
    "name": "~NOTE NAME HH",
    "min": 0,
-   "max": 127,
+   "max": 128,
    "default": 42,
    "display": "int"
   },
@@ -1703,7 +1703,7 @@
    "key": "nm_oh",
    "name": "~NOTE NAME OH",
    "min": 0,
-   "max": 127,
+   "max": 128,
    "default": 46,
    "display": "int"
   },
