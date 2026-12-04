@@ -104,7 +104,7 @@ int main(void) {
       g = fresh(); get_param(g, "nm_in_bd", b, 16); get_param(g, "nm_out_bd", c, 16); get_param(g, "dig_nm_in_bd_1", d, 16);
       CHECK(atoi(b) == 128 && atoi(c) == 36 && atoi(d) == 10, "key follow off: IN blank, OUT = the note as set (%s %s %s)", b, c, d);
       P(g, "kf_mono", "ON"); KEY(g, 60, 1); KEY(g, 62, 1); run(g, 1, 0);
-      get_param(g, "nm_in_sd", b, 16); get_param(g, "nm_out_sd", c, 16); CHECK(atoi(b) == 62 && atoi(c) == 64, "mono: IN = the key held (62), OUT = SD 38 + (62 - BD 36) (%s %s)", b, c);
+      get_param(g, "nm_in_bd", b, 16); get_param(g, "nm_out_sd", c, 16); get_param(g, "nm_in_sd", d, 16); CHECK(atoi(b) == 62 && atoi(c) == 64 && atoi(d) == 128, "mono: IN shows the key held (62) on BD only (SD IN blank), OUT = SD 38 + (62 - BD 36) (%s %s %s)", b, c, d);
       KEY(g, 62, 0); KEY(g, 60, 0); run(g, 1, 0); get_param(g, "nm_out_sd", c, 16); CHECK(atoi(c) == 128, "mono: nothing held, OUT is blank (%s)", c); free(g);
       g = fresh(); P(g, "kf_poly", "ON"); KEY(g, 50, 1); KEY(g, 55, 1); run(g, 1, 0);
       get_param(g, "nm_in_bd", b, 16); get_param(g, "nm_out_sd", c, 16); get_param(g, "nm_out_hh", d, 16);

@@ -324,7 +324,7 @@ static void kf_show(grid_t *g) {
     int base = clampi(g->v[I_NOTE[v]], 0, 127), in = 128, out = base;
     if (mode) {
       if (!key_gate(g, v)) out = 128;
-      else { out = eff_note(g, v, base); in = mode == 1 ? g->stack[g->nheld - 1] : g->pn[v]; }
+      else { out = eff_note(g, v, base); in = mode == 1 ? (v == 0 ? g->stack[g->nheld - 1] : 128) : g->pn[v]; }   /* MONO: the one key is shown once, on BD */
     }
     set_mirror(g, I_NMIN[v], in); set_mirror(g, I_NMOUT[v], out);
   }
