@@ -186,12 +186,6 @@ kf_mono
 kf_poly
 kf_hold
 lhold
-kf_fixed
-kf_root
-dig_kf_root_0
-dig_kf_root_1
-dig_kf_root_2
-nm_root
 nm_in_bd
 dig_nm_in_bd_0
 dig_nm_in_bd_1
@@ -224,4 +218,3 @@ nm_out_oh
 dig_nm_out_oh_0
 dig_nm_out_oh_1
 dig_nm_out_oh_2
-kf_mode

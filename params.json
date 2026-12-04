@@ -1743,56 +1743,6 @@
    "display": "int"
   },
   {
-   "key": "kf_fixed",
-   "name": "FIXED ROOT",
-   "options": [
-    "OFF",
-    "ON"
-   ],
-   "default": 0
-  },
-  {
-   "key": "kf_root",
-   "name": "ROOT",
-   "min": 0,
-   "max": 127,
-   "default": 60,
-   "display": "int",
-   "nudge_pct": 3
-  },
-  {
-   "key": "dig_kf_root_0",
-   "name": "~ROOT D0",
-   "min": 0,
-   "max": 10,
-   "default": 10,
-   "display": "int"
-  },
-  {
-   "key": "dig_kf_root_1",
-   "name": "~ROOT D1",
-   "min": 0,
-   "max": 10,
-   "default": 6,
-   "display": "int"
-  },
-  {
-   "key": "dig_kf_root_2",
-   "name": "~ROOT D2",
-   "min": 0,
-   "max": 10,
-   "default": 0,
-   "display": "int"
-  },
-  {
-   "key": "nm_root",
-   "name": "~NOTE NAME ROOT",
-   "min": 0,
-   "max": 127,
-   "default": 60,
-   "display": "int"
-  },
-  {
    "key": "nm_in_bd",
    "name": "~IN BD",
    "min": 0,
@@ -2047,16 +1997,6 @@
    "max": 10,
    "default": 6,
    "display": "int"
-  },
-  {
-   "key": "kf_mode",
-   "name": "KEY FOLLOW",
-   "options": [
-    "OFF",
-    "MONO",
-    "POLY"
-   ],
-   "default": 0
   }
  ]
 }

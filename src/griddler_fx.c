@@ -92,7 +92,7 @@ typedef struct {
   int sr;                   /* audio sample rate, from tick() */
   int led_t[NV];            /* samples until each LED steps down */
   int mir_t;                /* samples until the live-value mirrors are next refreshed */
-  int xpose, root;          /* KEY FOLLOW (MONO): semitones every note is moved by, and the home key (-1: none yet) */
+  int xpose;                /* KEY FOLLOW (MONO): semitones every note is moved by (newest key held minus the BD note) */
   int pn[NV]; unsigned char sact[NV];   /* KEY FOLLOW poly: the key each voice (BD, SD, HH, OH) plays, and whether that slot is taken */
   uint8_t down[128], held[128];   /* keys physically down / keys sounding (the same, unless HOLD latches them) */
   int ndown, stack[16], nheld;    /* count of keys down; the sounding keys in the order they went down */
@@ -243,13 +243,13 @@ static void update_lights(grid_t *g) {
 /* ---- KEY FOLLOW: keys played into the track steer the pattern (the track's own notes are never passed on) -------------------
  * A voice sounds only while its key is held; with HOLD on, keys stay sounding after you let go until you start again (the next key
  * pressed with none down).
- * MONO:      (FIXED ROOT off) the first key played after switching on is "home": the kit sounds as set. Other keys move all four notes by (key - home). With FIXED ROOT on, home is the ROOT note instead.
- *            The newest held key wins; letting go of it falls back to the key still held. No key held: silent.
+ * MONO:      the BD note is the reference: that key plays the kit as set. Any key moves all four notes by (key - BD note). No home, no memory:
+ *            the newest held key wins; letting go of it falls back to the key still held. No key held: silent.
  * POLY:      each key takes the lowest free voice (BD, SD, HH, OH). Letting go of a key frees only its voice, and the next key pressed
  *            takes that voice while the other keys keep theirs. A fifth key with all four held is ignored.
  * Unassigned voices are silent. The IN / OUT windows (nm_in_*, nm_out_*) show, per voice, the key it follows and the note it sends (blank: silent). */
 #define MAXHELD 16
-static int home_key(const grid_t *g) { return g->v[P_KF_FIXED] ? g->v[P_KF_ROOT] : g->root; }   /* MONO: the key that plays the kit as set */
+static int home_key(const grid_t *g) { return clampi(g->v[P_BD_NOTE], 0, 127); }   /* MONO: the BD note: that key plays the kit as set */
 static int key_mode(const grid_t *g) { return g->v[P_KF_MONO] ? 1 : g->v[P_KF_POLY] ? 2 : 0; }
 static int eff_note(const grid_t *g, int voice, int base) {
   int mode = key_mode(g), n = base;
@@ -264,7 +264,7 @@ static int key_gate(const grid_t *g, int voice) {   /* may this voice play now? 
   return 1;
 }
 static void key_reset(grid_t *g) {   /* a new mode starts from the notes as set */
-  g->xpose = 0; g->root = -1; memset(g->sact, 0, sizeof g->sact); g->nheld = 0;
+  g->xpose = 0; memset(g->sact, 0, sizeof g->sact); g->nheld = 0;
   memset(g->held, 0, sizeof g->held);
 }
 static void key_unhold(grid_t *g) {   /* HOLD turned off: only the keys still physically down keep sounding */
@@ -272,7 +272,7 @@ static void key_unhold(grid_t *g) {   /* HOLD turned off: only the keys still ph
   for (int i = 0; i < g->nheld; ++i) { if (g->down[g->stack[i]]) g->stack[j++] = g->stack[i]; else g->held[g->stack[i]] = 0; }
   g->nheld = j;
   for (int v = 0; v < NV; ++v) if (g->sact[v] && !g->held[g->pn[v] & 127]) g->sact[v] = 0;
-  if (key_mode(g) == 1 && g->nheld > 0 && home_key(g) >= 0) g->xpose = g->stack[g->nheld - 1] - home_key(g);
+  if (key_mode(g) == 1 && g->nheld > 0 ) g->xpose = g->stack[g->nheld - 1] - home_key(g);
 }
 static void key_in(grid_t *g, int key, int down) {
   key &= 127;
@@ -289,7 +289,6 @@ static void key_in(grid_t *g, int key, int down) {
     if (g->nheld < MAXHELD) g->stack[g->nheld++] = key;
     g->held[key] = 1;
     if (mode == 1) {
-      if (g->root < 0) g->root = key;   /* (unused while FIXED ROOT is on) */
       g->xpose = key - home_key(g);
     } else {
       int have = 0; for (int v = 0; v < NV; ++v) if (g->sact[v] && g->pn[v] == key) have = 1;
@@ -307,7 +306,7 @@ static void key_in(grid_t *g, int key, int down) {
     int j = 0; for (int i = 0; i < g->nheld; ++i) if (g->stack[i] != key) g->stack[j++] = g->stack[i];
     g->nheld = j;
     for (int v = 0; v < NV; ++v) if (g->sact[v] && g->pn[v] == key) g->sact[v] = 0;   /* its voice is free for the next key */
-    if (key_mode(g) == 1 && g->nheld > 0 && home_key(g) >= 0) g->xpose = g->stack[g->nheld - 1] - home_key(g);
+    if (key_mode(g) == 1 && g->nheld > 0 ) g->xpose = g->stack[g->nheld - 1] - home_key(g);
   }
 }
 
@@ -427,7 +426,6 @@ static void *create(const char *dir, const char *cfg) {
   for (int i = 0; i < P_COUNT; ++i) g->v[i] = k_params[i].def;
   g->rng = 0x2101u;
   g->sr = 44100;
-  g->root = -1;
   update_lights(g); update_mirrors(g); update_names(g); kf_show(g);
   for (int i = 0; i < NDIGD; ++i) update_digits(g, i);
   return g;
@@ -492,14 +490,12 @@ static void set_param(void *p, const char *key, const char *val) {
         if (!strcasecmp(val, k_params[i].opts[o])) v = o;
     if (v < 0) v = (int)lround(atof(val));
     g->v[i] = clampi(v, k_params[i].min, k_params[i].max);
-    if (i == P_KF_MODE) { g->v[P_KF_MONO] = g->v[i] == 1; g->v[P_KF_POLY] = g->v[i] == 2; key_reset(g); }   /* the Q-Link 1 switch: OFF / MONO / POLY */
     if (i == P_KF_MONO || i == P_KF_POLY) {   /* the buttons: one mode at a time (none pressed = off), each starts from the notes as set */
       if (g->v[i]) for (int m = P_KF_MONO; m <= P_KF_POLY; ++m) if (m != i) g->v[m] = 0;
-      g->v[P_KF_MODE] = g->v[P_KF_MONO] ? 1 : g->v[P_KF_POLY] ? 2 : 0;
       key_reset(g);
     }
     if (i == P_KF_HOLD && !g->v[i]) key_unhold(g);
-    if ((i == P_KF_FIXED || i == P_KF_ROOT) && key_mode(g) == 1 && g->nheld > 0 && home_key(g) >= 0) g->xpose = g->stack[g->nheld - 1] - home_key(g);   /* a new root while keys are held */
+    if (i == P_BD_NOTE && key_mode(g) == 1 && g->nheld > 0) g->xpose = g->stack[g->nheld - 1] - home_key(g);   /* the BD note is the reference */
     for (int n = 0; n < NV; ++n) {   /* soloing a voice turns it on; turning a voice off clears its solo */
       if (i == I_SOLO[n] && g->v[i]) g->v[I_ON[n]] = 1;
       if (i == I_ON[n] && !g->v[i]) g->v[I_SOLO[n]] = 0;

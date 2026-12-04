@@ -86,21 +86,12 @@ for v, n in zip(VOICES, (36, 38, 42, 46)): num("nm_" + L(v), "~NOTE NAME " + v, 
 # unless HOLD latches them. One of the two modes at a time.
 for k, n in (("kf_mono", "MONO"), ("kf_poly", "POLY"), ("kf_hold", "HOLD")): opt(k, n, ["OFF", "ON"])
 num("lhold", "~HOLD LIGHT", 0, LIGHT_FRAMES - 1, 0)
-# fixed root (MONO only): off = the first key played is home; on = home is the ROOT note (a key at ROOT plays the kit as set).
-opt("kf_fixed", "FIXED ROOT", ["OFF", "ON"])
-num("kf_root", "ROOT", 0, 127, 60)
-_kd = ("kf_root", 0); _nd = 3; _df = digits_for(0, 60, _nd)   # 3 digits (0-127)
-for i in range(_nd): num("dig_kf_root_%d" % i, "~ROOT D%d" % i, 0, 10, _df[i])
-DISPLAYED.append(_kd)
-num("nm_root", "~NOTE NAME ROOT", 0, 127, 60)
 # the KEY FOLLOW IN / OUT windows: per voice the key it follows and the note it sends (128 = blank). Value mirrors, digits, then the name windows read the value.
 for io in ("in", "out"):
     for v, n in zip(VOICES, (36, 38, 42, 46)):
         k = "nm_%s_%s" % (io, L(v)); num(k, "~%s %s" % (io.upper(), v), 0, 128, 128 if io == "in" else n)
         for i in range(3): num("dig_%s_%d" % (k, i), "~%s D%d" % (k, i), 0, 10, 10 if io == "in" else digits_for(2, n, 3)[i])
         DISPLAYED.append((k, 2))
-# the three-way KEY FOLLOW switch for Q-Link 1 (OFF / MONO / POLY): the MONO and POLY buttons (neither pressed = off) and this follow each other
-opt("kf_mode", "KEY FOLLOW", ["OFF", "MONO", "POLY"])
 _by = {p[0]: p for p in PARAMS}
 
 KEYS = [p[0] for p in PARAMS]
