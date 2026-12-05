@@ -1,8 +1,8 @@
 # Build a DRAFT release (tag v<version>) with mpc-vst-plugins' shared workflow: Actions -> "Release (draft)" -> Run
 # workflow. Then install that draft's zip on a device, smoke-test it and publish the draft (mpc-vst-plugins
 # docs/RELEASING.md). dry_run builds the zip and skin previews as run artifacts only.
-# PROTOTYPE (optlist-test): host_test removed on purpose, a 256-option list fails the one-step-per-click check by design. Never release this branch.
-# TEST ONLY: tools pinned to the acidisland fork qlink-follow (2fd8039, Q-Link 2 counts on 0-255); back to an open-mpc main commit before any release. Pinned to one commit in both places (uses: and tools_ref).
+# PROTOTYPE (optlist-test): MAP X/Y and CHAOS as 256-entry option lists with the optlist-nudge wrapper. Never release this branch.
+# TEST ONLY: tools pinned to the acidisland fork qlink-follow (fa6e6e1 optlist-nudge); back to an open-mpc main commit before any release. Pinned to one commit in both places (uses: and tools_ref).
 # Griddler by Acid Island (GPL-3.0), based on Drum Map and Grids.
 name: Release (draft)
 
@@ -19,15 +19,16 @@ on:
 
 jobs:
   vst:
-    uses: acidisland/mpc-vst-plugins/.github/workflows/vst-release.yml@2fd8039f62e43e695b234e862d3d344ad6391c6e
+    uses: acidisland/mpc-vst-plugins/.github/workflows/vst-release.yml@fa6e6e1fb9e4dbd6787c728ff750d070edf7be01
     permissions:
       contents: write
     with:
       tag: v${{ inputs.version }}
       version: ${{ inputs.version }}
-      tools_ref: 2fd8039f62e43e695b234e862d3d344ad6391c6e
+      tools_ref: fa6e6e1fb9e4dbd6787c728ff750d070edf7be01
       vst_dir: .
       build: bash "$MPC_VST/tools/build_port.sh" vst.json
+      host_test: '"$MPC_VST/tools/test_port.sh" vst.json'
       plugin_id: griddler
       license: GPL-3.0-only
       extra: LICENSE:LICENSE

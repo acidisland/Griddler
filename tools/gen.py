@@ -52,7 +52,7 @@ def params_json():
         else: d.update({"min": lo, "max": hi})
         d["default"] = df
         if not options: d["display"] = "int"
-        if not options and hi - lo >= 100 and not key.startswith(("mod_", "dig_", "led_", "lon_", "lso_", "nm_")): d["nudge_pct"] = 3   # a 0-255 knob: a wheel click or slow Q-Link event is one step (the framework's host test expects it)
+        if hi - lo >= 100 and not key.startswith(("mod_", "dig_", "led_", "lon_", "lso_", "nm_")): d["nudge_pct"] = 3   # a 0-255 knob: a wheel click or slow Q-Link event is one step (the framework's host test expects it)
         res.append(d)
     return json.dumps({"name": "Griddler", "params": res}, indent=1) + "\n"
 
