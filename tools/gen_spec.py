@@ -24,7 +24,8 @@ def opt(key, name, options, df=0): PARAMS.append((key, name, 0, len(options) - 1
 L = lambda v: v.lower()
 
 opt("mode", "MODE", ["CLASSIC", "EUCLIDEAN"])
-num("map_x", "MAP X", 0, 255, 128); num("map_y", "MAP Y", 0, 255, 128); num("chaos", "CHAOS", 0, 255, 0)
+N256 = [str(i) for i in range(256)]   # PROTOTYPE: 0-255 knobs as 256-entry option lists, so MPC adopts the plugin read-back (no jiggle)
+opt("map_x", "MAP X", N256, 128); opt("map_y", "MAP Y", N256, 128); opt("chaos", "CHAOS", N256, 0)
 for v in VOICES: num(L(v) + "_fill", v + " FILL", 0, 255, 128 if v in ("BD", "SD", "HH") else 0)
 for v in VOICES: num("len_" + L(v), v + " LEN", 1, 32, 16)
 opt("resolution", "RESOLUTION", ["1/16", "1/32"])

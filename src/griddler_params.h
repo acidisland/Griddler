@@ -2,14 +2,15 @@
 #pragma once
 typedef struct { const char *key; int min, max, def; const char *const *opts; } param_t;
 static const char *const k_opts0[] = {"CLASSIC", "EUCLIDEAN"};
-static const char *const k_opts1[] = {"1/16", "1/32"};
-static const char *const k_opts2[] = {"LIGHT", "MEDIUM", "HEAVY"};
-static const char *const k_opts3[] = {"OFF", "ON"};
-static const char *const k_opts4[] = {"OFF", "SOLO"};
-static const char *const k_opts5[] = {"SIN", "TRI", "UP", "DOWN", "SQR", "S+H", "SMOOTH RND"};
-static const char *const k_opts6[] = {"FREE", "SYNC"};
-static const char *const k_opts7[] = {"8 BARS", "4 BARS", "2 BARS", "1 BAR", "1/2", "1/4", "1/8", "1/16", "1/2 TRIPLET", "1/4 TRIPLET", "1/8 TRIPLET", "1/16 TRIPLET", "1/2 DOTTED", "1/4 DOTTED", "1/8 DOTTED", "1/16 DOTTED"};
-static const char *const k_opts8[] = {"OFF", "MAP X", "MAP Y", "CHAOS", "BD FILL", "SD FILL", "HH FILL", "OH FILL", "BD PROB", "SD PROB", "HH PROB", "OH PROB", "BD VEL", "SD VEL", "HH VEL", "OH VEL", "BD GATE", "SD GATE", "HH GATE", "OH GATE", "BD LEN", "SD LEN", "HH LEN", "OH LEN", "BD ROT", "SD ROT", "HH ROT", "OH ROT"};
+static const char *const k_opts1[] = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47", "48", "49", "50", "51", "52", "53", "54", "55", "56", "57", "58", "59", "60", "61", "62", "63", "64", "65", "66", "67", "68", "69", "70", "71", "72", "73", "74", "75", "76", "77", "78", "79", "80", "81", "82", "83", "84", "85", "86", "87", "88", "89", "90", "91", "92", "93", "94", "95", "96", "97", "98", "99", "100", "101", "102", "103", "104", "105", "106", "107", "108", "109", "110", "111", "112", "113", "114", "115", "116", "117", "118", "119", "120", "121", "122", "123", "124", "125", "126", "127", "128", "129", "130", "131", "132", "133", "134", "135", "136", "137", "138", "139", "140", "141", "142", "143", "144", "145", "146", "147", "148", "149", "150", "151", "152", "153", "154", "155", "156", "157", "158", "159", "160", "161", "162", "163", "164", "165", "166", "167", "168", "169", "170", "171", "172", "173", "174", "175", "176", "177", "178", "179", "180", "181", "182", "183", "184", "185", "186", "187", "188", "189", "190", "191", "192", "193", "194", "195", "196", "197", "198", "199", "200", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "226", "227", "228", "229", "230", "231", "232", "233", "234", "235", "236", "237", "238", "239", "240", "241", "242", "243", "244", "245", "246", "247", "248", "249", "250", "251", "252", "253", "254", "255"};
+static const char *const k_opts2[] = {"1/16", "1/32"};
+static const char *const k_opts3[] = {"LIGHT", "MEDIUM", "HEAVY"};
+static const char *const k_opts4[] = {"OFF", "ON"};
+static const char *const k_opts5[] = {"OFF", "SOLO"};
+static const char *const k_opts6[] = {"SIN", "TRI", "UP", "DOWN", "SQR", "S+H", "SMOOTH RND"};
+static const char *const k_opts7[] = {"FREE", "SYNC"};
+static const char *const k_opts8[] = {"8 BARS", "4 BARS", "2 BARS", "1 BAR", "1/2", "1/4", "1/8", "1/16", "1/2 TRIPLET", "1/4 TRIPLET", "1/8 TRIPLET", "1/16 TRIPLET", "1/2 DOTTED", "1/4 DOTTED", "1/8 DOTTED", "1/16 DOTTED"};
+static const char *const k_opts9[] = {"OFF", "MAP X", "MAP Y", "CHAOS", "BD FILL", "SD FILL", "HH FILL", "OH FILL", "BD PROB", "SD PROB", "HH PROB", "OH PROB", "BD VEL", "SD VEL", "HH VEL", "OH VEL", "BD GATE", "SD GATE", "HH GATE", "OH GATE", "BD LEN", "SD LEN", "HH LEN", "OH LEN", "BD ROT", "SD ROT", "HH ROT", "OH ROT"};
 enum {
   P_MODE,
   P_MAP_X,
@@ -234,9 +235,9 @@ enum {
   P_COUNT };
 static const param_t k_params[P_COUNT] = {
   {"mode", 0, 1, 0, k_opts0},
-  {"map_x", 0, 255, 128, 0},
-  {"map_y", 0, 255, 128, 0},
-  {"chaos", 0, 255, 0, 0},
+  {"map_x", 0, 255, 128, k_opts1},
+  {"map_y", 0, 255, 128, k_opts1},
+  {"chaos", 0, 255, 0, k_opts1},
   {"bd_fill", 0, 255, 128, 0},
   {"sd_fill", 0, 255, 128, 0},
   {"hh_fill", 0, 255, 128, 0},
@@ -245,8 +246,8 @@ static const param_t k_params[P_COUNT] = {
   {"len_sd", 1, 32, 16, 0},
   {"len_hh", 1, 32, 16, 0},
   {"len_oh", 1, 32, 16, 0},
-  {"resolution", 0, 1, 0, k_opts1},
-  {"swing", 0, 2, 2, k_opts2},
+  {"resolution", 0, 1, 0, k_opts2},
+  {"swing", 0, 2, 2, k_opts3},
   {"bd_note", 0, 127, 36, 0},
   {"sd_note", 0, 127, 38, 0},
   {"hh_note", 0, 127, 42, 0},
@@ -259,14 +260,14 @@ static const param_t k_params[P_COUNT] = {
   {"rot_sd", 0, 31, 0, 0},
   {"rot_hh", 0, 31, 0, 0},
   {"rot_oh", 0, 31, 0, 0},
-  {"on_bd", 0, 1, 1, k_opts3},
-  {"on_sd", 0, 1, 1, k_opts3},
-  {"on_hh", 0, 1, 1, k_opts3},
-  {"on_oh", 0, 1, 1, k_opts3},
-  {"solo_bd", 0, 1, 0, k_opts4},
-  {"solo_sd", 0, 1, 0, k_opts4},
-  {"solo_hh", 0, 1, 0, k_opts4},
-  {"solo_oh", 0, 1, 0, k_opts4},
+  {"on_bd", 0, 1, 1, k_opts4},
+  {"on_sd", 0, 1, 1, k_opts4},
+  {"on_hh", 0, 1, 1, k_opts4},
+  {"on_oh", 0, 1, 1, k_opts4},
+  {"solo_bd", 0, 1, 0, k_opts5},
+  {"solo_sd", 0, 1, 0, k_opts5},
+  {"solo_hh", 0, 1, 0, k_opts5},
+  {"solo_oh", 0, 1, 0, k_opts5},
   {"prob_bd", 0, 100, 100, 0},
   {"prob_sd", 0, 100, 100, 0},
   {"prob_hh", 0, 100, 100, 0},
@@ -283,30 +284,30 @@ static const param_t k_params[P_COUNT] = {
   {"push_sd", 0, 16, 0, 0},
   {"push_hh", 0, 16, 0, 0},
   {"push_oh", 0, 16, 0, 0},
-  {"lfo1_wave", 0, 6, 0, k_opts5},
-  {"lfo1_sync", 0, 1, 1, k_opts6},
+  {"lfo1_wave", 0, 6, 0, k_opts6},
+  {"lfo1_sync", 0, 1, 1, k_opts7},
   {"lfo1_rate", 0, 255, 128, 0},
-  {"lfo1_div", 0, 15, 7, k_opts7},
+  {"lfo1_div", 0, 15, 7, k_opts8},
   {"lfo1_depth", 0, 255, 0, 0},
-  {"lfo1_dest", 0, 27, 0, k_opts8},
-  {"lfo2_wave", 0, 6, 0, k_opts5},
-  {"lfo2_sync", 0, 1, 1, k_opts6},
+  {"lfo1_dest", 0, 27, 0, k_opts9},
+  {"lfo2_wave", 0, 6, 0, k_opts6},
+  {"lfo2_sync", 0, 1, 1, k_opts7},
   {"lfo2_rate", 0, 255, 128, 0},
-  {"lfo2_div", 0, 15, 7, k_opts7},
+  {"lfo2_div", 0, 15, 7, k_opts8},
   {"lfo2_depth", 0, 255, 0, 0},
-  {"lfo2_dest", 0, 27, 0, k_opts8},
-  {"lfo3_wave", 0, 6, 0, k_opts5},
-  {"lfo3_sync", 0, 1, 1, k_opts6},
+  {"lfo2_dest", 0, 27, 0, k_opts9},
+  {"lfo3_wave", 0, 6, 0, k_opts6},
+  {"lfo3_sync", 0, 1, 1, k_opts7},
   {"lfo3_rate", 0, 255, 128, 0},
-  {"lfo3_div", 0, 15, 7, k_opts7},
+  {"lfo3_div", 0, 15, 7, k_opts8},
   {"lfo3_depth", 0, 255, 0, 0},
-  {"lfo3_dest", 0, 27, 0, k_opts8},
-  {"lfo4_wave", 0, 6, 0, k_opts5},
-  {"lfo4_sync", 0, 1, 1, k_opts6},
+  {"lfo3_dest", 0, 27, 0, k_opts9},
+  {"lfo4_wave", 0, 6, 0, k_opts6},
+  {"lfo4_sync", 0, 1, 1, k_opts7},
   {"lfo4_rate", 0, 255, 128, 0},
-  {"lfo4_div", 0, 15, 7, k_opts7},
+  {"lfo4_div", 0, 15, 7, k_opts8},
   {"lfo4_depth", 0, 255, 0, 0},
-  {"lfo4_dest", 0, 27, 0, k_opts8},
+  {"lfo4_dest", 0, 27, 0, k_opts9},
   {"mod_map_x", 0, 119, 60, 0},
   {"mod_map_y", 0, 119, 60, 0},
   {"mod_chaos", 0, 119, 0, 0},
@@ -417,9 +418,9 @@ static const param_t k_params[P_COUNT] = {
   {"nm_sd", 0, 128, 38, 0},
   {"nm_hh", 0, 128, 42, 0},
   {"nm_oh", 0, 128, 46, 0},
-  {"kf_mono", 0, 1, 0, k_opts3},
-  {"kf_poly", 0, 1, 0, k_opts3},
-  {"kf_hold", 0, 1, 0, k_opts3},
+  {"kf_mono", 0, 1, 0, k_opts4},
+  {"kf_poly", 0, 1, 0, k_opts4},
+  {"kf_hold", 0, 1, 0, k_opts4},
   {"lhold", 0, 6, 0, 0},
   {"nm_in_bd", 0, 128, 128, 0},
   {"dig_nm_in_bd_0", 0, 10, 10, 0},
