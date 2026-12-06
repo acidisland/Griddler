@@ -92,6 +92,7 @@ for io in ("in", "out"):
         k = "nm_%s_%s" % (io, L(v)); num(k, "~%s %s" % (io.upper(), v), 0, 128, 128 if io == "in" else n)
         for i in range(3): num("dig_%s_%d" % (k, i), "~%s D%d" % (k, i), 0, 10, 10 if io == "in" else digits_for(2, n, 3)[i])
         DISPLAYED.append((k, 2))
+opt("kf_off", "OFF", ["OFF", "ON"], 1)   # the OFF button: lit while neither MONO nor POLY is on; pressing it turns the mode off
 _by = {p[0]: p for p in PARAMS}
 
 KEYS = [p[0] for p in PARAMS]

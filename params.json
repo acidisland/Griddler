@@ -1997,6 +1997,15 @@
    "max": 10,
    "default": 6,
    "display": "int"
+  },
+  {
+   "key": "kf_off",
+   "name": "OFF",
+   "options": [
+    "OFF",
+    "ON"
+   ],
+   "default": 1
   }
  ]
 }

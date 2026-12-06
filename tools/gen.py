@@ -505,7 +505,7 @@ def push_buttons():
 def key_svgs():
     """Two-state keys for the choices with few options: a matte aluminium plate when off; when on, black soft-touch rubber (like the
     knobs) with a green LED bar lit along its top edge. The legend is drawn by MPC: dark on the plate, white on the rubber."""
-    for legend, on in [(lg, o) for lg in ("", "MONO", "POLY", "FIXED") for o in (False, True)]:
+    for legend, on in [(lg, o) for lg in ("", "MONO", "POLY", "OFF") for o in (False, True)]:
         if on:                                   # pressed into the panel: darker, shadow falling from the top and left edges, lit lip at the bottom
             body = ('<rect x="1.5" y="3" width="117" height="55" rx="7" fill="url(#f)" stroke="#565e62" stroke-width="1.4"/>'
                     '<clipPath id="c"><rect x="1.5" y="3" width="117" height="55" rx="7"/></clipPath><g clip-path="url(#c)">'
@@ -778,14 +778,14 @@ def build_pages():
         for i in range(3): p.raw("meter cx=%d cy=%d w=%d h=%d key=dig_nm_%s_%d strip=images/digits_white_i.png frames=11" % (cx + (i - 1) * BCW, cy, BCW, BCH, k, i))
         p.raw("meter cx=%d cy=%d w=%d h=%d key=nm_%s strip=images/notename.png frames=129" % (cx, cy + BGAP, 3 * BCW, BCH, k))
     for cx, v in zip(row_xs(10, 990, NS), VOICES):
-        notewin(cx - 56, 562, "in_" + L(v)); notewin(cx + 56, 562, "out_" + L(v))
-        p.label(cx - 56, 661, "IN", "grey", big=True); p.label(cx + 56, 661, "OUT", "grey", big=True)
+        notewin(cx, 562, "out_" + L(v))                                      # one window per voice, centred under its name and on the NOTE NUMBERS column above
+        p.label(cx, 661, "OUT", "grey", big=True)
     p.art("images/kflab.svg", 10, M2, 1260, MH2)   # the voice names, plain like the note-number labels
     KB = 'toggle cx=%d cy=%d label="" key=kf_%s img=images/key_%s_off.svg img_on=images/key_%s_on.svg w=112 h=46 ns=0'
-    p.raw(KB % (1076, 512, "mono", "mono", "mono")); p.raw(KB % (1204, 512, "poly", "poly", "poly"))   # MONO, POLY and HOLD stacked, neither mode pressed = off
-    p.raw("meter cx=1140 cy=588 w=64 h=64 key=lhold strip=images/btn_light.png frames=%d" % LIGHT_FRAMES)   # the LED inside the button (first: the button takes the touches)
-    p.raw('toggle cx=1140 cy=588 label="" key=kf_hold img=images/pbtn_off.svg img_on=images/pbtn_on.svg w=64 h=64 ns=0')
-    p.label(1140, 661, "HOLD", "grey", big=True)
+    p.raw(KB % (1076, 508, "mono", "mono", "mono")); p.raw(KB % (1076, 561, "poly", "poly", "poly")); p.raw(KB % (1076, 614, "off", "off", "off"))   # MONO, POLY and OFF stacked: one mode at a time, OFF lit while neither mode is on
+    p.raw("meter cx=1204 cy=588 w=64 h=64 key=lhold strip=images/btn_light.png frames=%d" % LIGHT_FRAMES)   # the LED inside the button (first: the button takes the touches)
+    p.raw('toggle cx=1204 cy=588 label="" key=kf_hold img=images/pbtn_off.svg img_on=images/pbtn_on.svg w=64 h=64 ns=0')
+    p.label(1204, 661, "HOLD", "grey", big=True)
     p.qlinks([[L(v) + "_note" for v in VOICES], ["channel", "resolution"]], "MIDI")
     p.bank = None; P.append(p)
     p = Page("ABOUT"); p.bank = "ABOUT"
