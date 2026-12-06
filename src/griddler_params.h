@@ -234,6 +234,7 @@ enum {
   P_DIG_NM_OUT_OH_2,
   P_KF_OFF,
   P_GRID,
+  P_QNONE,
   P_COUNT };
 static const param_t k_params[P_COUNT] = {
   {"mode", 0, 1, 0, k_opts0},
@@ -458,6 +459,7 @@ static const param_t k_params[P_COUNT] = {
   {"dig_nm_out_oh_2", 0, 10, 10, 0},
   {"kf_off", 0, 1, 1, k_opts3},
   {"grid", 0, 2, 1, k_opts9},
+  {"qnone", 0, 1, 0, 0},
 };
 #define NDEST 28
 /* LFO TARGET option -> parameter (-1 = OFF) */

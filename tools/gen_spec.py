@@ -96,5 +96,6 @@ opt("kf_off", "OFF", ["OFF", "ON"], 1)   # the OFF button: lit while neither MON
 opt("grid", "SPEED", ["1/2x", "1x", "2x"], 1)   # the step grid (1.1.0): replaces "resolution" (1/16, 1/32), which projects saved before it still carry
 _by = {p[0]: p for p in PARAMS}
 
+num("qnone", "~UNUSED", 0, 1, 0)   # a Q-Link target that does nothing: the empty slots on the MIDI page point here so MPC does not fill them with other parameters
 KEYS = [p[0] for p in PARAMS]
 assert len(set(KEYS)) == len(KEYS)

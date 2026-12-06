@@ -697,7 +697,7 @@ def row_xs(x, w, n): return [int(x + w * (i + 0.5) / n) for i in range(n)]
 Y1, H1, Y2, H2 = 108, 288, 406, 292
 CY1, CY2 = 214, 520
 import os
-RD1, RD2 = int(os.environ.get("RD1", 0)), int(os.environ.get("RD2", 0))   # RHYTHM page: the knob rows lowered inside their boxes
+RD1, RD2 = int(os.environ.get("RD1", 33)), int(os.environ.get("RD2", 22))   # RHYTHM page: the knob rows lowered inside their boxes
 
 def build_pages():
     P = []
@@ -788,7 +788,7 @@ def build_pages():
     p.raw("meter cx=1185 cy=573 w=76 h=76 key=lhold strip=images/btn_light.png frames=%d" % LIGHT_FRAMES)   # the LED inside the button (first: the button takes the touches)
     p.raw('toggle cx=1185 cy=573 label="" key=kf_hold img=images/pbtn_off.svg img_on=images/pbtn_on.svg w=76 h=76 ns=0')
     p.label(1185, 656, "HOLD", "grey")
-    p.qlinks([[L(v) + "_note" for v in VOICES], ["channel", "grid"]], "MIDI")
+    p.qlinks([[L(v) + "_note" for v in VOICES], ["grid", "channel", "qnone", "qnone"], ["qnone"] * 4, ["qnone"] * 4], "MIDI")   # page 2: speed then channel (test order); every other slot is the inert qnone
     p.bank = None; P.append(p)
     p = Page("ABOUT"); p.bank = "ABOUT"
     p.frame(10, Y1, 620, H1, "SETUP", "pink"); p.art("images/setup.svg", 10, Y1, 620, H1)

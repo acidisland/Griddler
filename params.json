@@ -2016,6 +2016,14 @@
     "2x"
    ],
    "default": 1
+  },
+  {
+   "key": "qnone",
+   "name": "~UNUSED",
+   "min": 0,
+   "max": 1,
+   "default": 0,
+   "display": "int"
   }
  ]
 }
