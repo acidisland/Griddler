@@ -761,7 +761,7 @@ def build_pages():
     p = Page("MIDI"); p.bank = "MIDI"
     MH, M2, MH2 = 330, 448, 250                                              # this page's split: the MIDI column needs the taller top row
     c1 = CY1 + 18
-    p.frame(10, Y1, 930, MH, "NOTE NUMBERS")
+    p.frame(10, Y1, 930, MH, "NOTE NUMBERS", "pink")
     for cx, v in zip(row_xs(10, 930, NS), VOICES):
         p.knob(cx, c1, R_BIG, v, L(v) + "_note", bw=130, gap=56)             # windows centred between the label and the frame bottom
         wy, ww = c1 + R_BIG + 56 + 46, 3 * CELLW + 14                          # the note name below the number window, same size: C1, F#1 ...
@@ -782,9 +782,9 @@ def build_pages():
         p.label(cx, 656, "OUT", "grey")
     p.art("images/kflab.svg", 10, M2, 1260, MH2)   # the voice names, plain like the note-number labels
     KB = 'toggle cx=%d cy=%d label="" key=kf_%s img=images/key_%s_off.svg img_on=images/key_%s_on.svg w=140 h=52 ns=0'
-    p.raw(KB % (1035, 529, "mono", "mono", "mono")); p.raw(KB % (1035, 583, "poly", "poly", "poly")); p.raw(KB % (1035, 637, "off", "off", "off"))   # MONO, POLY and OFF stacked: one mode at a time, OFF lit while neither mode is on
-    p.raw("meter cx=1185 cy=583 w=64 h=64 key=lhold strip=images/btn_light.png frames=%d" % LIGHT_FRAMES)   # the LED inside the button (first: the button takes the touches)
-    p.raw('toggle cx=1185 cy=583 label="" key=kf_hold img=images/pbtn_off.svg img_on=images/pbtn_on.svg w=64 h=64 ns=0')
+    p.raw(KB % (1035, 519, "mono", "mono", "mono")); p.raw(KB % (1035, 573, "poly", "poly", "poly")); p.raw(KB % (1035, 627, "off", "off", "off"))   # MONO, POLY and OFF stacked: one mode at a time, OFF lit while neither mode is on
+    p.raw("meter cx=1185 cy=573 w=76 h=76 key=lhold strip=images/btn_light.png frames=%d" % LIGHT_FRAMES)   # the LED inside the button (first: the button takes the touches)
+    p.raw('toggle cx=1185 cy=573 label="" key=kf_hold img=images/pbtn_off.svg img_on=images/pbtn_on.svg w=76 h=76 ns=0')
     p.label(1185, 656, "HOLD", "grey")
     p.qlinks([["channel", "grid"], [L(v) + "_note" for v in VOICES]], "MIDI")
     p.bank = None; P.append(p)
