@@ -760,7 +760,7 @@ def build_pages():
             cols += [[pre + "depth", pre + "wave", pre + "rate", pre + "div"], [pre + "sync", pre + "dest"]]
         p.qlinks(cols, p.bank)
     p.bank = None; P.append(p)
-    p = Page("MIDI"); p.bank = "MIDI"
+    p = Page("MIDI")                                                    # no banks=, like the MAP page whose Q-Links work
     MH, M2, MH2 = 330, 448, 250                                              # this page's split: the MIDI column needs the taller top row
     c1 = CY1 + 18
     p.frame(10, Y1, 930, MH, "NOTE NUMBERS", "pink")
@@ -788,7 +788,7 @@ def build_pages():
     p.raw("meter cx=1185 cy=573 w=76 h=76 key=lhold strip=images/btn_light.png frames=%d" % LIGHT_FRAMES)   # the LED inside the button (first: the button takes the touches)
     p.raw('toggle cx=1185 cy=573 label="" key=kf_hold img=images/pbtn_off.svg img_on=images/pbtn_on.svg w=76 h=76 ns=0')
     p.label(1185, 656, "HOLD", "grey")
-    p.qlinks([[L(v) + "_note" for v in VOICES], ["grid", "channel", "qnone", "qnone"], ["qnone"] * 4, ["qnone"] * 4], "MIDI")   # page 2: speed then channel (test order); every other slot is the inert qnone
+    p.qlinks([[L(v) + "_note" for v in VOICES], ["channel", "grid", "qnone", "qnone"], ["qnone"] * 4, ["qnone"] * 4], "MIDI")   # page 2: channel then speed; every other slot is the inert qnone
     p.bank = None; P.append(p)
     p = Page("ABOUT"); p.bank = "ABOUT"
     p.frame(10, Y1, 620, H1, "SETUP", "pink"); p.art("images/setup.svg", 10, Y1, 620, H1)
