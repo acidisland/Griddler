@@ -29,7 +29,7 @@ for v in VOICES: num(L(v) + "_fill", v + " FILL", 0, 255, 128 if v in ("BD", "SD
 for v in VOICES: num("len_" + L(v), v + " LEN", 1, 32, 16)
 opt("resolution", "RESOLUTION", ["1/16", "1/32"])
 opt("swing", "SWING", ["LIGHT", "MEDIUM", "HEAVY"], 2)
-for v, n in zip(VOICES, (36, 38, 42, 46)): num(L(v) + "_note", v + " NOTE", 0, 127, n)
+for v, n in zip(VOICES, (36, 38, 42, 46)): num(L(v) + "_note", v, 0, 127, n)
 num("accent_vel", "ACCENT VEL", 1, 127, 127); num("normal_vel", "NORMAL VEL", 1, 127, 90); num("channel", "CHANNEL", 1, 16, 1)
 num("swing_amt", "SWING AMT", 0, 100, 0)
 for v in VOICES: num("rot_" + L(v), v + " ROT", 0, 31, 0)
@@ -89,8 +89,8 @@ num("lhold", "~HOLD LIGHT", 0, LIGHT_FRAMES - 1, 0)
 # the KEY FOLLOW IN / OUT windows: per voice the key it follows and the note it sends (128 = blank). Value mirrors, digits, then the name windows read the value.
 for io in ("in", "out"):
     for v, n in zip(VOICES, (36, 38, 42, 46)):
-        k = "nm_%s_%s" % (io, L(v)); num(k, "~%s %s" % (io.upper(), v), 0, 128, 128 if io == "in" else n)
-        for i in range(3): num("dig_%s_%d" % (k, i), "~%s D%d" % (k, i), 0, 10, 10 if io == "in" else digits_for(2, n, 3)[i])
+        k = "nm_%s_%s" % (io, L(v)); num(k, "~%s %s" % (io.upper(), v), 0, 128, 128)
+        for i in range(3): num("dig_%s_%d" % (k, i), "~%s D%d" % (k, i), 0, 10, 10)
         DISPLAYED.append((k, 2))
 opt("kf_off", "OFF", ["OFF", "ON"], 1)   # the OFF button: lit while neither MONO nor POLY is on; pressing it turns the mode off
 _by = {p[0]: p for p in PARAMS}

@@ -101,8 +101,8 @@ int main(void) {
     g = fresh(); P(g, "bd_fill", "255"); P(g, "solo_bd", "SOLO"); KEY(g, 41, 1); run(g, 1, 0);
     CHECK(count_on(36) > 0 && count_on(41) == 0, "classic: played keys change nothing"); free(g);
     { char b[16], c[16], d[16];   /* the IN / OUT windows */
-      g = fresh(); get_param(g, "nm_in_bd", b, 16); get_param(g, "nm_out_bd", c, 16); get_param(g, "dig_nm_in_bd_1", d, 16);
-      CHECK(atoi(b) == 128 && atoi(c) == 36 && atoi(d) == 10, "key follow off: IN blank, OUT = the note as set (%s %s %s)", b, c, d);
+      g = fresh(); get_param(g, "nm_in_bd", b, 16); get_param(g, "nm_out_bd", c, 16); get_param(g, "dig_nm_out_bd_1", d, 16);
+      CHECK(atoi(b) == 128 && atoi(c) == 128 && atoi(d) == 10, "key follow off: both windows blank (%s %s %s)", b, c, d);
       P(g, "kf_mono", "ON"); KEY(g, 60, 1); KEY(g, 62, 1); run(g, 1, 0);
       get_param(g, "nm_in_bd", b, 16); get_param(g, "nm_out_sd", c, 16); get_param(g, "nm_in_sd", d, 16); CHECK(atoi(b) == 62 && atoi(c) == 64 && atoi(d) == 128, "mono: IN shows the key held (62) on BD only (SD IN blank), OUT = SD 38 + (62 - BD 36) (%s %s %s)", b, c, d);
       KEY(g, 62, 0); KEY(g, 60, 0); run(g, 1, 0); get_param(g, "nm_out_sd", c, 16); CHECK(atoi(c) == 128, "mono: nothing held, OUT is blank (%s)", c); free(g);

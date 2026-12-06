@@ -317,11 +317,11 @@ static void set_mirror(grid_t *g, int idx, int val) {
   g->v[idx] = val; ++g->rev;
   for (int d = 0; d < NDIGD; ++d) if (k_dig[d][0] == idx) update_digits(g, d);
 }
-/* the IN / OUT windows: per voice, the key it follows and the note it sends; blank while it is silent; key follow off: no IN, OUT = the note as set */
+/* the OUT windows: per voice, the note it sends; blank while it is silent or key follow is off */
 static void kf_show(grid_t *g) {
   int mode = key_mode(g);
   for (int v = 0; v < NV; ++v) {
-    int base = clampi(g->v[I_NOTE[v]], 0, 127), in = 128, out = base;
+    int base = clampi(g->v[I_NOTE[v]], 0, 127), in = 128, out = 128;   /* key follow off: both windows blank */
     if (mode) {
       if (!key_gate(g, v)) out = 128;
       else { out = eff_note(g, v, base); in = mode == 1 ? (v == 0 ? g->stack[g->nheld - 1] : 128) : g->pn[v]; }   /* MONO: the one key is shown once, on BD */
