@@ -696,6 +696,8 @@ class Page:
 def row_xs(x, w, n): return [int(x + w * (i + 0.5) / n) for i in range(n)]
 Y1, H1, Y2, H2 = 108, 288, 406, 292
 CY1, CY2 = 214, 520
+import os
+RD1, RD2 = int(os.environ.get("RD1", 0)), int(os.environ.get("RD2", 0))   # RHYTHM page: the knob rows lowered inside their boxes
 
 def build_pages():
     P = []
@@ -730,9 +732,9 @@ def build_pages():
     P.append(p)
     p = Page("RHYTHM")
     p.frame(10, Y1, 1260, H1, "EUCLIDEAN LENGTH  (steps)", "pink")
-    for cx, v in zip(row_xs(10, 1260, NS), VOICES): p.knob(cx, CY1, R_BIG, v, "len_" + L(v), bw=130)
+    for cx, v in zip(row_xs(10, 1260, NS), VOICES): p.knob(cx, CY1 + RD1, R_BIG, v, "len_" + L(v), bw=130)
     p.frame(10, Y2, 1260, H2, "VOICE ROTATE", "grey")
-    for cx, v in zip(row_xs(10, 1260, NS), VOICES): p.knob(cx, CY2, R_BIG, v, "rot_" + L(v), bw=130)
+    for cx, v in zip(row_xs(10, 1260, NS), VOICES): p.knob(cx, CY2 + RD2, R_BIG, v, "rot_" + L(v), bw=130)
     p.qlinks([["len_" + L(v) for v in VOICES], ["rot_" + L(v) for v in VOICES]])
     P.append(p)
     p = Page("LFO")
