@@ -2009,7 +2009,7 @@
   },
   {
    "key": "grid",
-   "name": "RESOLUTION",
+   "name": "STEP LENGTH",
    "options": [
     "1/8",
     "1/16",

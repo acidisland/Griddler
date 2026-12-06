@@ -93,7 +93,7 @@ for io in ("in", "out"):
         for i in range(3): num("dig_%s_%d" % (k, i), "~%s D%d" % (k, i), 0, 10, 10)
         DISPLAYED.append((k, 2))
 opt("kf_off", "OFF", ["OFF", "ON"], 1)   # the OFF button: lit while neither MONO nor POLY is on; pressing it turns the mode off
-opt("grid", "RESOLUTION", ["1/8", "1/16", "1/32"], 1)   # the step grid (1.1.0): replaces "resolution" (1/16, 1/32), which projects saved before it still carry
+opt("grid", "STEP LENGTH", ["1/8", "1/16", "1/32"], 1)   # the step grid (1.1.0): replaces "resolution" (1/16, 1/32), which projects saved before it still carry
 _by = {p[0]: p for p in PARAMS}
 
 KEYS = [p[0] for p in PARAMS]
