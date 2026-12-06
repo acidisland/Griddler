@@ -2009,11 +2009,11 @@
   },
   {
    "key": "grid",
-   "name": "STEP LENGTH",
+   "name": "SPEED",
    "options": [
-    "1/8",
-    "1/16",
-    "1/32"
+    "1/2x",
+    "1x",
+    "2x"
    ],
    "default": 1
   }

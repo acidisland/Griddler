@@ -250,7 +250,7 @@ static void update_lights(grid_t *g) {
  * Unassigned voices are silent. The IN / OUT windows (nm_in_*, nm_out_*) show, per voice, the key it follows and the note it sends (blank: silent). */
 #define MAXHELD 16
 static int home_key(const grid_t *g) { return clampi(g->v[P_BD_NOTE], 0, 127); }   /* MONO: the BD note: that key plays the kit as set */
-/* the step rate (1/8, 1/16, 1/32): the pattern runs at half, normal or double speed. MIDI ticks per evaluation (24 per beat) and
+/* the speed (1/2x, 1x, 2x): the pattern runs at half, normal or double speed. MIDI ticks per evaluation (24 per beat) and
  * pattern steps per beat: the pattern is 32 steps whatever the rate, so it lasts 8, 4 or 2 beats */
 static const int RATE_TICKS[3] = {12, 6, 3}, RATE_UNITS[3] = {4, 8, 16};
 static int rate_i(const grid_t *g) { int r = g->v[P_GRID]; return r < 0 ? 0 : r > 2 ? 2 : r; }
@@ -454,7 +454,7 @@ static int process_midi(void *p, const uint8_t *m, int len, uint8_t out[][3], in
     g->running = 0;
     n = flush(g, 1, out, lens, max, n);   /* pending note-offs, now */
   } else if (m[0] == 0xF8 && g->running) {
-    int every = RATE_TICKS[rate_i(g)];   /* MIDI ticks per evaluation: 12, 6 or 3 (1/8, 1/16, 1/32) */
+    int every = RATE_TICKS[rate_i(g)];   /* MIDI ticks per evaluation: 12, 6 or 3 (1/2x, 1x, 2x) */
     if (g->tick % 24 == 0) g->hold_t = g->sr * 15 / 100;   /* a beat: pulse the HOLD light */
     if (g->tick % every == 0) {
       evaluate(g);

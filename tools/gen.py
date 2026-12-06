@@ -769,7 +769,7 @@ def build_pages():
         p.raw("meter cx=%d cy=%d w=%d h=%d key=nm_%s strip=images/notename.png frames=129" % (cx, wy, 3 * CELLW, CELLH, L(v)))
     p.frame(950, Y1, 320, MH, "MIDI")                                         # all the MIDI settings: the channel knob in line with the note knobs, the resolution stacked beside it
     p.knob(1040, c1, R_BIG, "CHANNEL", "channel", bw=130, gap=56)
-    p.label(1190, 345, "STEP LENGTH", "grey"); p.raw('enum_v cx=1190 cy=%d label="" key=grid sw=140 sh=52 img=images/key_off.svg img_on=images/key_on.svg' % (c1 + 3))
+    p.label(1190, 345, "SPEED", "grey"); p.raw('enum_v cx=1190 cy=%d label="" key=grid sw=140 sh=52 img=images/key_off.svg img_on=images/key_on.svg' % (c1 + 3))
     # KEY FOLLOW: under each note column what that voice follows (IN) and sends (OUT); the mode buttons under MIDI.
     p.frame(10, M2, 1260, MH2, "KEY FOLLOW", "turq")
     BCW, BCH, BWW, BWH, BGAP = 24, 35, 82, 43, 52                           # the KEY FOLLOW windows: a little larger than the note-number ones
