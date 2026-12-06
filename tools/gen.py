@@ -505,7 +505,7 @@ def push_buttons():
 def key_svgs():
     """Two-state keys for the choices with few options: a matte aluminium plate when off; when on, black soft-touch rubber (like the
     knobs) with a green LED bar lit along its top edge. The legend is drawn by MPC: dark on the plate, white on the rubber."""
-    for legend, on in [(lg, o) for lg in ("", "MONO", "POLY", "OFF") for o in (False, True)]:
+    for legend, on in [(lg, o) for lg in ("", "MONO", "POLY", "OFF", "HOLD") for o in (False, True)]:
         if on:                                   # pressed into the panel: darker, shadow falling from the top and left edges, lit lip at the bottom
             body = ('<rect x="1.5" y="3" width="117" height="55" rx="7" fill="url(#f)" stroke="#565e62" stroke-width="1.4"/>'
                     '<clipPath id="c"><rect x="1.5" y="3" width="117" height="55" rx="7"/></clipPath><g clip-path="url(#c)">'
@@ -524,7 +524,7 @@ def key_svgs():
         txt = ('<text transform="translate(60 %g) scale(1 1.125)" text-anchor="middle" dominant-baseline="central" style="font-family:var(--font);font-weight:700;font-size:%gpx;letter-spacing:.07em;fill:#1d2124">%s</text>' % (29 if on else 27, 21, legend)) if legend else ""
         out("images/key%s_%s.svg" % (("_" + legend.lower()) if legend else "", "on" if on else "off"), '''<svg xmlns="http://www.w3.org/2000/svg" width="%s" height="60" viewBox="0 0 120 60" preserveAspectRatio="none">
 <defs><filter id="g" x="-.2" y="-1" width="1.4" height="3.5"><feGaussianBlur stdDeviation="2.5"/></filter><filter id="g2" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2"/></filter>
-<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>%s%s</svg>''' % ("135" if legend else "120", grad[0], grad[1], body, txt))
+<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient></defs>%s%s</svg>''' % ("162" if legend else "120", grad[0], grad[1], body, txt))
 
 def field_svgs(sizes):
     """Dropdown fields and their open-list panel, in the same black soft-touch rubber: a rounded dark plate, a fine inner line, a light chevron."""
@@ -768,8 +768,8 @@ def build_pages():
         p.art("images/win_3.svg", cx - ww // 2, wy - WINH // 2, ww, WINH)
         p.raw("meter cx=%d cy=%d w=%d h=%d key=nm_%s strip=images/notename.png frames=129" % (cx, wy, 3 * CELLW, CELLH, L(v)))
     p.frame(950, Y1, 320, MH, "MIDI")                                         # all the MIDI settings: the channel knob in line with the note knobs, the resolution stacked beside it
-    p.knob(1040, c1, R_BIG, "CHANNEL", "channel", bw=130, gap=56)
-    p.label(1190, 345, "SPEED", "grey"); p.raw('enum_v cx=1190 cy=%d label="" key=grid sw=140 sh=52 img=images/key_off.svg img_on=images/key_on.svg' % (c1 + 3))
+    p.knob(1035, c1, R_BIG, "CHANNEL", "channel", bw=130, gap=56)
+    p.label(1185, 334, "SPEED", "grey"); p.raw('enum_v cx=1185 cy=%d label="" key=grid sw=140 sh=52 img=images/key_off.svg img_on=images/key_on.svg' % (c1 + 3))
     # KEY FOLLOW: under each note column what that voice follows (IN) and sends (OUT); the mode buttons under MIDI.
     p.frame(10, M2, 1260, MH2, "KEY FOLLOW", "turq")
     BCW, BCH, BWW, BWH, BGAP = 24, 35, 82, 43, 52                           # the KEY FOLLOW windows: a little larger than the note-number ones
@@ -778,14 +778,12 @@ def build_pages():
         for i in range(3): p.raw("meter cx=%d cy=%d w=%d h=%d key=dig_nm_%s_%d strip=images/digits_white_i.png frames=11" % (cx + (i - 1) * BCW, cy, BCW, BCH, k, i))
         p.raw("meter cx=%d cy=%d w=%d h=%d key=nm_%s strip=images/notename.png frames=129" % (cx, cy + BGAP, 3 * BCW, BCH, k))
     for cx, v in zip(row_xs(10, 930, NS), VOICES):
-        notewin(cx, 547, "out_" + L(v))                                      # one window per voice, centred under its name and on the NOTE NUMBERS column above
-        p.label(cx, 646, "OUT", "grey")
+        notewin(cx, 563, "out_" + L(v))                                      # one window per voice, centred under its name and on the NOTE NUMBERS column above
+        p.label(cx, 656, "OUT", "grey")
     p.art("images/kflab.svg", 10, M2, 1260, MH2)   # the voice names, plain like the note-number labels
     KB = 'toggle cx=%d cy=%d label="" key=kf_%s img=images/key_%s_off.svg img_on=images/key_%s_on.svg w=140 h=52 ns=0'
-    p.raw(KB % (1040, 515, "mono", "mono", "mono")); p.raw(KB % (1040, 573, "poly", "poly", "poly")); p.raw(KB % (1040, 631, "off", "off", "off"))   # MONO, POLY and OFF stacked: one mode at a time, OFF lit while neither mode is on
-    p.raw("meter cx=1190 cy=573 w=64 h=64 key=lhold strip=images/btn_light.png frames=%d" % LIGHT_FRAMES)   # the LED inside the button (first: the button takes the touches)
-    p.raw('toggle cx=1190 cy=573 label="" key=kf_hold img=images/pbtn_off.svg img_on=images/pbtn_on.svg w=64 h=64 ns=0')
-    p.label(1190, 646, "HOLD", "grey")
+    p.raw(KB % (1035, 529, "mono", "mono", "mono")); p.raw(KB % (1035, 583, "poly", "poly", "poly")); p.raw(KB % (1035, 637, "off", "off", "off"))   # MONO, POLY and OFF stacked: one mode at a time, OFF lit while neither mode is on
+    p.raw(KB % (1185, 583, "hold", "hold", "hold"))                          # HOLD: the same button, level with POLY
     p.qlinks([[L(v) + "_note" for v in VOICES], ["channel", "grid"]], "MIDI")
     p.bank = None; P.append(p)
     p = Page("ABOUT"); p.bank = "ABOUT"
@@ -813,7 +811,7 @@ def write_assets(pages):
     ink, dim = "#" + INK, "#3d464a"
     cy_, dm = "#1db4c6", dim
     pk, tl = "#c4154f", "#087d8c"
-    text_svg("images/kflab.svg", 1260, 250, [(cx - 10 + dx, 502 - 448, 18, 400, ink, v, "m") for cx, v in zip(row_xs(10, 930, 4), VOICES) for dx in (0, 0.2)])   # regular weight drawn twice, a hair apart: the weight of the knob labels
+    text_svg("images/kflab.svg", 1260, 250, [(cx - 10 + dx, 524 - 448, 18, 400, ink, v, "m") for cx, v in zip(row_xs(10, 930, 4), VOICES) for dx in (0, 0.2)])   # regular weight drawn twice, a hair apart: the weight of the knob labels
     from PIL import Image
     Image.open("tools/assets/kofi_qr_src.png").resize((236, 236), Image.NEAREST).save("images/kofi_qr.png")
     text_svg("images/setup.svg", 620, H1, [(34, 90, 26, 700, pk, "Plays other tracks"),
