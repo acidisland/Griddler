@@ -784,7 +784,7 @@ def build_pages():
     KB = 'toggle cx=%d cy=%d label="" key=kf_%s img=images/key_%s_off.svg img_on=images/key_%s_on.svg w=140 h=52 ns=0'
     p.raw(KB % (1035, 529, "mono", "mono", "mono")); p.raw(KB % (1035, 583, "poly", "poly", "poly")); p.raw(KB % (1035, 637, "off", "off", "off"))   # MONO, POLY and OFF stacked: one mode at a time, OFF lit while neither mode is on
     p.raw(KB % (1185, 583, "hold", "hold", "hold"))                          # HOLD: the same button, level with POLY
-    p.qlinks([[L(v) + "_note" for v in VOICES], ["channel", "grid"]], "MIDI")
+    p.qlinks([["channel", "grid"], [L(v) + "_note" for v in VOICES]], "MIDI")
     p.bank = None; P.append(p)
     p = Page("ABOUT"); p.bank = "ABOUT"
     p.frame(10, Y1, 620, H1, "SETUP", "pink"); p.art("images/setup.svg", 10, Y1, 620, H1)
