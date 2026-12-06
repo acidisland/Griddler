@@ -54,11 +54,9 @@ int main(void) {
   int bd = count_on(36); CHECK(bd > 4, "default BD plays (%d)", bd); CHECK(count_on(46) == 0, "OH silent by default");
   CHECK(count_on(36) == count_off(36), "every on has an off (%d/%d)", count_on(36), count_off(36)); free(g);
 
-  { int cnt[3]; const char *gr[3] = {"1/8", "1/16", "1/32"};   /* the step grid: each setting evaluates twice as many steps; 1/32 only adds hits where the map has events between the sixteenths */
-    for (int k = 0; k < 3; ++k) { g = fresh(); P(g, "grid", gr[k]); P(g, "map_x", "204"); P(g, "map_y", "0"); P(g, "hh_fill", "255"); P(g, "bd_fill", "255"); run(g, 4, 0); cnt[k] = count_on(36) + count_on(42); free(g); }
-    CHECK(cnt[1] > cnt[0] && cnt[2] > cnt[1], "grid: 1/8 < 1/16 < 1/32 (%d %d %d)", cnt[0], cnt[1], cnt[2]);
-    g = fresh(); P(g, "grid", "1/16"); P(g, "resolution", "1/16"); CHECK((get_param(g, "grid", b, 16), !strcmp(b, "1/16")), "a legacy resolution of 1/16 leaves the grid alone (%s)", b); free(g);
-    g = fresh(); P(g, "resolution", "1/32"); CHECK((get_param(g, "grid", b, 16), !strcmp(b, "1/32")), "a project saved on 1/32 comes up as 1/32 (%s)", b); free(g); }
+  { int cnt[3]; const char *gr[3] = {"1/8", "1/16", "1/32"};   /* the step rate: 1/8 half speed, 1/16 normal, 1/32 double: each setting plays twice as many steps */
+    for (int k = 0; k < 3; ++k) { g = fresh(); P(g, "grid", gr[k]); P(g, "hh_fill", "255"); P(g, "bd_fill", "255"); run(g, 4, 0); cnt[k] = count_on(36) + count_on(42); free(g); }
+    CHECK(abs(2 * cnt[0] - cnt[1]) <= 4 && abs(cnt[1] * 2 - cnt[2]) <= 4, "rate: 1/8 half, 1/32 double of 1/16 (%d %d %d)", cnt[0], cnt[1], cnt[2]); }
   g = fresh(); P(g, "oh_fill", "255"); run(g, 4, 0);
   CHECK(count_on(46) > 0, "OH %d plays when filled", count_on(46)); free(g);
 
