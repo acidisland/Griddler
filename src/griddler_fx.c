@@ -492,7 +492,7 @@ static void set_param(void *p, const char *key, const char *val) {
         if (!strcasecmp(val, k_params[i].opts[o])) v = o;
     if (v < 0) v = (int)lround(atof(val));
     int was = g->v[i];
-    if (i == P_RESOLUTION && atoi(val) == 1) g->v[P_GRID] = 2;   /* a project saved before the 1/8 option: its 1/32 (the grid key, saved after it, wins if present) */
+    if (i == P_RESOLUTION && v == 1) g->v[P_GRID] = 2;   /* a project saved before the 1/8 option: its 1/32 (the grid key, saved after it, wins if present) */
     g->v[i] = clampi(v, k_params[i].min, k_params[i].max);
     if (i == P_KF_MONO || i == P_KF_POLY || i == P_KF_OFF) {   /* the buttons: one mode at a time (none pressed = off), each starts from the notes as set */
       if (i == P_KF_OFF) { if (g->v[i] && !was) for (int m = P_KF_MONO; m <= P_KF_POLY; ++m) g->v[m] = 0; }   /* pressing OFF turns the mode off */
