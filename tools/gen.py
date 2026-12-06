@@ -786,7 +786,7 @@ def build_pages():
     p.raw("meter cx=1185 cy=573 w=76 h=76 key=lhold strip=images/btn_light.png frames=%d" % LIGHT_FRAMES)   # the LED inside the button (first: the button takes the touches)
     p.raw('toggle cx=1185 cy=573 label="" key=kf_hold img=images/pbtn_off.svg img_on=images/pbtn_on.svg w=76 h=76 ns=0')
     p.label(1185, 656, "HOLD", "grey")
-    p.qlinks([["channel", "grid"], [L(v) + "_note" for v in VOICES]], "MIDI")
+    p.qlinks([[L(v) + "_note" for v in VOICES], ["channel", "grid"]], "MIDI")
     p.bank = None; P.append(p)
     p = Page("ABOUT"); p.bank = "ABOUT"
     p.frame(10, Y1, 620, H1, "SETUP", "pink"); p.art("images/setup.svg", 10, Y1, 620, H1)
