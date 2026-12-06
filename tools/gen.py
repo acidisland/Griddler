@@ -761,15 +761,15 @@ def build_pages():
     p = Page("MIDI"); p.bank = "MIDI"
     MH, M2, MH2 = 330, 448, 250                                              # this page's split: the MIDI column needs the taller top row
     c1 = CY1 + 18
-    p.frame(10, Y1, 990, MH, "NOTE NUMBERS")
-    for cx, v in zip(row_xs(10, 990, NS), VOICES):
+    p.frame(10, Y1, 930, MH, "NOTE NUMBERS")
+    for cx, v in zip(row_xs(10, 930, NS), VOICES):
         p.knob(cx, c1, R_BIG, v, L(v) + "_note", bw=130, gap=56)             # windows centred between the label and the frame bottom
         wy, ww = c1 + R_BIG + 56 + 46, 3 * CELLW + 14                          # the note name below the number window, same size: C1, F#1 ...
         p.art("images/win_3.svg", cx - ww // 2, wy - WINH // 2, ww, WINH)
         p.raw("meter cx=%d cy=%d w=%d h=%d key=nm_%s strip=images/notename.png frames=129" % (cx, wy, 3 * CELLW, CELLH, L(v)))
-    p.frame(1010, Y1, 260, MH, "MIDI")                                        # all the MIDI settings stacked
-    p.knob(1140, 206, R_BIG, "CHANNEL", "channel", bw=130, gap=46)
-    p.label(1140, 345, "RESOLUTION", "grey"); p.raw('enum_h cx=1140 cy=397 label="" key=resolution sw=112 sh=41 img=images/key_off.svg img_on=images/key_on.svg')
+    p.frame(950, Y1, 320, MH, "MIDI")                                         # all the MIDI settings: the channel knob in line with the note knobs, the resolution stacked beside it
+    p.knob(1040, c1, R_BIG, "CHANNEL", "channel", bw=130, gap=56)
+    p.label(1190, 345, "RESOLUTION", "grey"); p.raw('enum_v cx=1190 cy=%d label="" key=grid sw=112 sh=46 img=images/key_off.svg img_on=images/key_on.svg' % (c1 + 3))
     # KEY FOLLOW: under each note column what that voice follows (IN) and sends (OUT); the mode buttons under MIDI.
     p.frame(10, M2, 1260, MH2, "KEY FOLLOW", "turq")
     BCW, BCH, BWW, BWH, BGAP = 24, 35, 82, 43, 52                           # the KEY FOLLOW windows: a little larger than the note-number ones
@@ -777,16 +777,16 @@ def build_pages():
         for dy in (0, BGAP): p.art("images/win_3.svg", cx - BWW // 2, cy + dy - BWH // 2, BWW, BWH)
         for i in range(3): p.raw("meter cx=%d cy=%d w=%d h=%d key=dig_nm_%s_%d strip=images/digits_white_i.png frames=11" % (cx + (i - 1) * BCW, cy, BCW, BCH, k, i))
         p.raw("meter cx=%d cy=%d w=%d h=%d key=nm_%s strip=images/notename.png frames=129" % (cx, cy + BGAP, 3 * BCW, BCH, k))
-    for cx, v in zip(row_xs(10, 990, NS), VOICES):
+    for cx, v in zip(row_xs(10, 930, NS), VOICES):
         notewin(cx, 562, "out_" + L(v))                                      # one window per voice, centred under its name and on the NOTE NUMBERS column above
         p.label(cx, 661, "OUT", "grey", big=True)
     p.art("images/kflab.svg", 10, M2, 1260, MH2)   # the voice names, plain like the note-number labels
     KB = 'toggle cx=%d cy=%d label="" key=kf_%s img=images/key_%s_off.svg img_on=images/key_%s_on.svg w=112 h=46 ns=0'
-    p.raw(KB % (1076, 508, "mono", "mono", "mono")); p.raw(KB % (1076, 561, "poly", "poly", "poly")); p.raw(KB % (1076, 614, "off", "off", "off"))   # MONO, POLY and OFF stacked: one mode at a time, OFF lit while neither mode is on
-    p.raw("meter cx=1204 cy=588 w=64 h=64 key=lhold strip=images/btn_light.png frames=%d" % LIGHT_FRAMES)   # the LED inside the button (first: the button takes the touches)
-    p.raw('toggle cx=1204 cy=588 label="" key=kf_hold img=images/pbtn_off.svg img_on=images/pbtn_on.svg w=64 h=64 ns=0')
-    p.label(1204, 661, "HOLD", "grey", big=True)
-    p.qlinks([[L(v) + "_note" for v in VOICES], ["channel", "resolution"]], "MIDI")
+    p.raw(KB % (1040, 535, "mono", "mono", "mono")); p.raw(KB % (1040, 588, "poly", "poly", "poly")); p.raw(KB % (1040, 641, "off", "off", "off"))   # MONO, POLY and OFF stacked: one mode at a time, OFF lit while neither mode is on
+    p.raw("meter cx=1190 cy=588 w=64 h=64 key=lhold strip=images/btn_light.png frames=%d" % LIGHT_FRAMES)   # the LED inside the button (first: the button takes the touches)
+    p.raw('toggle cx=1190 cy=588 label="" key=kf_hold img=images/pbtn_off.svg img_on=images/pbtn_on.svg w=64 h=64 ns=0')
+    p.label(1190, 661, "HOLD", "grey", big=True)
+    p.qlinks([[L(v) + "_note" for v in VOICES], ["channel", "grid"]], "MIDI")
     p.bank = None; P.append(p)
     p = Page("ABOUT"); p.bank = "ABOUT"
     p.frame(10, Y1, 620, H1, "SETUP", "pink"); p.art("images/setup.svg", 10, Y1, 620, H1)
@@ -813,7 +813,7 @@ def write_assets(pages):
     ink, dim = "#" + INK, "#3d464a"
     cy_, dm = "#1db4c6", dim
     pk, tl = "#c4154f", "#087d8c"
-    text_svg("images/kflab.svg", 1260, 250, [(cx - 10 + dx, 517 - 448, 22, 400, ink, v, "m") for cx, v in zip(row_xs(10, 990, 4), VOICES) for dx in (0, 0.2)])   # regular weight drawn twice, a hair apart: the weight of the knob labels
+    text_svg("images/kflab.svg", 1260, 250, [(cx - 10 + dx, 517 - 448, 22, 400, ink, v, "m") for cx, v in zip(row_xs(10, 930, 4), VOICES) for dx in (0, 0.2)])   # regular weight drawn twice, a hair apart: the weight of the knob labels
     from PIL import Image
     Image.open("tools/assets/kofi_qr_src.png").resize((236, 236), Image.NEAREST).save("images/kofi_qr.png")
     text_svg("images/setup.svg", 620, H1, [(34, 90, 26, 700, pk, "Plays other tracks"),

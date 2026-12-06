@@ -250,6 +250,8 @@ static void update_lights(grid_t *g) {
  * Unassigned voices are silent. The IN / OUT windows (nm_in_*, nm_out_*) show, per voice, the key it follows and the note it sends (blank: silent). */
 #define MAXHELD 16
 static int home_key(const grid_t *g) { return clampi(g->v[P_BD_NOTE], 0, 127); }   /* MONO: the BD note: that key plays the kit as set */
+/* the step grid: steps (of 1/32) one evaluation advances: 4, 2 or 1 for 1/8, 1/16, 1/32 */
+static int res_adv(const grid_t *g) { return g->v[P_GRID] == 0 ? 4 : g->v[P_GRID] == 1 ? 2 : 1; }
 static int key_mode(const grid_t *g) { return g->v[P_KF_MONO] ? 1 : g->v[P_KF_POLY] ? 2 : 0; }
 static int eff_note(const grid_t *g, int voice, int base) {
   int mode = key_mode(g), n = base;
@@ -443,18 +445,18 @@ static int process_midi(void *p, const uint8_t *m, int len, uint8_t out[][3], in
     g->running = 1;
     g->tick = 0;
     g->step = beat > 0 ? (int)(fmod(beat, 4.0) * 8.0) % STEPS : 0;
-    if (g->v[P_RESOLUTION] == 0) g->step &= ~1;
+    g->step &= ~(res_adv(g) - 1);
     memset(g->euclid, 0, sizeof g->euclid);
     g->npend = 0;
   } else if (m[0] == 0xFC) {
     g->running = 0;
     n = flush(g, 1, out, lens, max, n);   /* pending note-offs, now */
   } else if (m[0] == 0xF8 && g->running) {
-    int every = g->v[P_RESOLUTION] == 0 ? 6 : 3;   /* MIDI ticks per evaluation: 1/16 or 1/32 */
+    int every = 3 * res_adv(g);   /* MIDI ticks per evaluation: 12, 6 or 3 (1/8, 1/16, 1/32) */
     if (g->tick % 24 == 0) g->hold_t = g->sr * 15 / 100;   /* a beat: pulse the HOLD light */
     if (g->tick % every == 0) {
       evaluate(g);
-      advance(g, g->v[P_RESOLUTION] == 0 ? 2 : 1);
+      advance(g, res_adv(g));
     }
     n = flush(g, 0, out, lens, max, n);   /* zero-delay notes leave on the tick that made them */
     ++g->tick;
@@ -490,6 +492,7 @@ static void set_param(void *p, const char *key, const char *val) {
         if (!strcasecmp(val, k_params[i].opts[o])) v = o;
     if (v < 0) v = (int)lround(atof(val));
     int was = g->v[i];
+    if (i == P_RESOLUTION && atoi(val) == 1) g->v[P_GRID] = 2;   /* a project saved before the 1/8 option: its 1/32 (the grid key, saved after it, wins if present) */
     g->v[i] = clampi(v, k_params[i].min, k_params[i].max);
     if (i == P_KF_MONO || i == P_KF_POLY || i == P_KF_OFF) {   /* the buttons: one mode at a time (none pressed = off), each starts from the notes as set */
       if (i == P_KF_OFF) { if (g->v[i] && !was) for (int m = P_KF_MONO; m <= P_KF_POLY; ++m) g->v[m] = 0; }   /* pressing OFF turns the mode off */

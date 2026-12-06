@@ -10,6 +10,7 @@ static const char *const k_opts5[] = {"SIN", "TRI", "UP", "DOWN", "SQR", "S+H", 
 static const char *const k_opts6[] = {"FREE", "SYNC"};
 static const char *const k_opts7[] = {"8 BARS", "4 BARS", "2 BARS", "1 BAR", "1/2", "1/4", "1/8", "1/16", "1/2 TRIPLET", "1/4 TRIPLET", "1/8 TRIPLET", "1/16 TRIPLET", "1/2 DOTTED", "1/4 DOTTED", "1/8 DOTTED", "1/16 DOTTED"};
 static const char *const k_opts8[] = {"OFF", "MAP X", "MAP Y", "CHAOS", "BD FILL", "SD FILL", "HH FILL", "OH FILL", "BD PROB", "SD PROB", "HH PROB", "OH PROB", "BD VEL", "SD VEL", "HH VEL", "OH VEL", "BD GATE", "SD GATE", "HH GATE", "OH GATE", "BD LEN", "SD LEN", "HH LEN", "OH LEN", "BD ROT", "SD ROT", "HH ROT", "OH ROT"};
+static const char *const k_opts9[] = {"1/8", "1/16", "1/32"};
 enum {
   P_MODE,
   P_MAP_X,
@@ -232,6 +233,7 @@ enum {
   P_DIG_NM_OUT_OH_1,
   P_DIG_NM_OUT_OH_2,
   P_KF_OFF,
+  P_GRID,
   P_COUNT };
 static const param_t k_params[P_COUNT] = {
   {"mode", 0, 1, 0, k_opts0},
@@ -455,6 +457,7 @@ static const param_t k_params[P_COUNT] = {
   {"dig_nm_out_oh_1", 0, 10, 10, 0},
   {"dig_nm_out_oh_2", 0, 10, 10, 0},
   {"kf_off", 0, 1, 1, k_opts3},
+  {"grid", 0, 2, 1, k_opts9},
 };
 #define NDEST 28
 /* LFO TARGET option -> parameter (-1 = OFF) */

@@ -2006,6 +2006,16 @@
     "ON"
    ],
    "default": 1
+  },
+  {
+   "key": "grid",
+   "name": "RESOLUTION",
+   "options": [
+    "1/8",
+    "1/16",
+    "1/32"
+   ],
+   "default": 1
   }
  ]
 }
