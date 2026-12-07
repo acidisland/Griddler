@@ -1,1 +1,2 @@
-[ { "version": "1.0.6", "device": "MPC One", "firmware": "3.10.1", "date": "2026-11-28" } ]
+[ { "version": "1.0.6", "device": "MPC One", "firmware": "3.10.1", "date": "2026-11-28" },
+  { "version": "1.1.0", "device": "MPC One", "firmware": "3.10.1", "date": "2026-12-07" } ]
