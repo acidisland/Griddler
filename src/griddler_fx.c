@@ -495,7 +495,7 @@ static void set_param(void *p, const char *key, const char *val) {
     if (v < 0) v = (int)lround(atof(val));
     int was = g->v[i];
     g->v[i] = clampi(v, k_params[i].min, k_params[i].max);
-    if (i == P_KF_MONO || i == P_KF_POLY || i == P_KF_OFF) {   /* the buttons: one mode at a time (none pressed = off), each starts from the notes as set */
+    if ((i == P_KF_MONO || i == P_KF_POLY || i == P_KF_OFF) && g->v[i] != was) {   /* the buttons, when they change: one mode at a time (none pressed = off), each starts from the notes as set; the host writing the value it already has (an echo) must not drop the keys held */
       if (i == P_KF_OFF) { if (g->v[i] && !was) for (int m = P_KF_MONO; m <= P_KF_POLY; ++m) g->v[m] = 0; }   /* pressing OFF turns the mode off */
       else if (g->v[i]) for (int m = P_KF_MONO; m <= P_KF_POLY; ++m) if (m != i) g->v[m] = 0;
       g->v[P_KF_OFF] = key_mode(g) == 0;   /* OFF is lit exactly while neither mode is on */
