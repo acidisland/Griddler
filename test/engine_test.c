@@ -108,10 +108,10 @@ int main(void) {
       CHECK(atoi(b) == 128 && atoi(c) == 128 && atoi(d) == 10, "key follow off: both windows blank (%s %s %s)", b, c, d);
       P(g, "kf_mono", "ON"); KEY(g, 60, 1); KEY(g, 62, 1); run(g, 1, 0);
       get_param(g, "nm_in_bd", b, 16); get_param(g, "nm_out_sd", c, 16); get_param(g, "nm_in_sd", d, 16); CHECK(atoi(b) == 62 && atoi(c) == 64 && atoi(d) == 128, "mono: IN shows the key held (62) on BD only (SD IN blank), OUT = SD 38 + (62 - BD 36) (%s %s %s)", b, c, d);
+      KEY(g, 62, 0); KEY(g, 60, 0); run(g, 1, 0); get_param(g, "nm_out_sd", c, 16); CHECK(atoi(c) == 128, "mono: nothing held, OUT is blank (%s)", c); free(g);
       g = fresh(); P(g, "kf_mono", "ON"); KEY(g, 60, 1); run(g, 1, 0);   /* the host writing back the value a button already has (an echo) must not drop the held key */
       P(g, "kf_mono", "ON"); P(g, "kf_poly", "OFF"); P(g, "kf_off", "OFF"); run(g, 1, 0); get_param(g, "nm_out_sd", c, 16);
       CHECK(atoi(c) != 128, "mono: an echoed button write keeps the held key's OUT (%s)", c); free(g);
-      KEY(g, 62, 0); KEY(g, 60, 0); run(g, 1, 0); get_param(g, "nm_out_sd", c, 16); CHECK(atoi(c) == 128, "mono: nothing held, OUT is blank (%s)", c); free(g);
       g = fresh(); P(g, "kf_poly", "ON"); KEY(g, 50, 1); KEY(g, 55, 1); run(g, 1, 0);
       get_param(g, "nm_in_bd", b, 16); get_param(g, "nm_out_sd", c, 16); get_param(g, "nm_out_hh", d, 16);
       CHECK(atoi(b) == 50 && atoi(c) == 55 && atoi(d) == 128, "poly: BD follows 50, SD sends 55, HH has no key (%s %s %s)", b, c, d); free(g); }
