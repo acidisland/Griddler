@@ -14,12 +14,12 @@ It makes no sound. Press play and it sends notes out of its own MIDI port to a d
 - **Per voice**: ON (translucent push button, lights green), SOLO, PROB, VEL %, GATE (ticks), PUSH (laid-back timing) and ROT (rotate).
 - **Swing**: SWING AMT 0-100 % sets how much, and the LIGHT / MEDIUM / HEAVY buttons set the most it can reach (33 %, 67 %, 100 %). With the knob at 0 there is no swing on any button. Swing and push are timed in samples.
 - **Four LFOs** (LFO tab, two sub-pages: press the key again): WAVE (SIN TRI UP DOWN SQR S+H SMOOTH RND: S+H holds a new random value each cycle, SMOOTH RND glides to it), CLOCK (FREE or SYNC). A RATE knob (FREE, 1 cycle per minute to 1 kHz, 4-digit window) and a SYNC DIVISION menu (grouped: bars, straight, triplet, dotted) are both always shown; CLOCK says which one counts. DEPTH, and one TARGET menu that lists every destination in headed columns: MAP X/Y, CHAOS, then FILL, PROBABILITY, VELOCITY, GATE, LENGTH and ROTATE for each voice. Full depth sweeps the target's whole range. The knob itself never moves; its live-value line does.
-- **Tabs**: MAP, VOICES, RHYTHM, LFO (2 sub-pages), SETUP (note numbers, channel, speed: 1/2x, 1x, 2x, Key Follow, setup steps, thank-you).
+- **Tabs**: MAP, VOICES, RHYTHM, LFO (2 sub-pages), MIDI (note numbers, channel, speed: 1/2x, 1x, 2x, Key Follow with HOLD).
 - **Look** (after the Grids panel): matte brushed-aluminium surface; black knobs with a thick ridged rubber grip, a smaller coloured cap and a pointer in the cap's colour running out to the grip's edge (white = position, mapping and push; turquoise = amount; pink = time); soft-rectangle labels (grey with panel-coloured text, turquoise, pink); dotted lines; a flat chevron-and-diamond band along the top (after the strip on the Elements panel) and a plain rule at the bottom, a different mandala behind the FILL and PROBABILITY knobs for each voice; green LEDs; 7-segment number windows; dropdown menus (white text, collapsed value in LED green, scroll with the data wheel) for MODE, SWING (beside SWING AMT), WAVE, CLOCK, SYNC DIVISION, TARGET. Titillium Web type (MPC's own live-text font). Red only for the solo pulse. No Mutable logo, name or artwork.
 
 ## Note names
 
-On the SETUP page each voice's note number has its name beneath it (BD 36 = C1, SD 38 = D1, HH 42 = F#1, OH 46 = A#1; C3 = 60, sharps).
+On the MIDI page each voice's note number has its name beneath it (BD 36 = C1, SD 38 = D1, HH 42 = F#1, OH 46 = A#1; C3 = 60, sharps).
 
 ## Efficiency (MPC One)
 
@@ -27,7 +27,7 @@ LFOs are sampled once per step, only when their depth is above 0; no allocation,
 
 ## Green LEDs
 
-- **Key Follow** (MIDI page): keys played on Griddler's own track steer the kit. MONO and POLY (one at a time, both off by default) and HOLD, which works together with either. MONO: the BD note is the reference: that key plays the kit as set, and any other key moves all four voices up or down by its distance from the BD note (C2, E2, G2, B2 with C#2 held gives C#2, F2, G#2, C3), the newest held key wins, no key held is silent. POLY: each key takes the lowest free voice (BD, SD, HH, OH); letting go of a key frees only its voice, and the next key takes that voice while the other keys keep theirs; a fifth key with four held is ignored. CHORD: like POLY, but keys pressed together are sorted by pitch, lowest to the lowest free voice. HOLD keeps the keys sounding after release until the next key with none down. A voice plays only while its key is held.
+- **Key Follow** (MIDI page): keys played on Griddler's own track steer the kit. MONO and POLY (one at a time, both off by default) and HOLD, which works together with either. MONO: the BD note is the reference: that key plays the kit as set, and any other key moves all four voices up or down by its distance from the BD note (C2, E2, G2, B2 with C#2 held gives C#2, F2, G#2, C3), the newest held key wins, no key held is silent. POLY: each key takes the lowest free voice (BD, SD, HH, OH); letting go of a key frees only its voice, and the next key takes that voice while the other keys keep theirs; a fifth key with four held is ignored. HOLD keeps the keys sounding after release until the next key with none down. A voice plays only while its key is held.
 - **FILL LEDs**: one per voice under the FILL knobs, lit when that voice plays (hold ~120 ms, then fade).
 - **Live-value line**: on every knob an LFO can reach, a longer, bolder black line on the tick ring shows the live value (knob + LFOs). The coloured pointer stays on the knob setting.
 - **Number windows**: 7-segment digits are filmstrips (one per digit) driven by hidden read-only parameters `dig_*`; `mod_*` and `led_*` are likewise read-only and not saved.
