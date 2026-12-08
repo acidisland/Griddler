@@ -54,6 +54,9 @@ int main(void) {
   int bd = count_on(36); CHECK(bd > 4, "default BD plays (%d)", bd); CHECK(count_on(46) == 0, "OH silent by default");
   CHECK(count_on(36) == count_off(36), "every on has an off (%d/%d)", count_on(36), count_off(36)); free(g);
 
+  { int cnt[3]; const char *gr[3] = {"1/2x", "1x", "2x"};   /* the speed: 1/2x half, 1x normal, 2x double: each setting plays twice as many steps */
+    for (int k = 0; k < 3; ++k) { g = fresh(); P(g, "grid", gr[k]); P(g, "hh_fill", "255"); P(g, "bd_fill", "255"); run(g, 4, 0); cnt[k] = count_on(36) + count_on(42); free(g); }
+    CHECK(abs(2 * cnt[0] - cnt[1]) <= 4 && abs(cnt[1] * 2 - cnt[2]) <= 4, "speed: 1/2x half, 2x double of 1x (%d %d %d)", cnt[0], cnt[1], cnt[2]); }
   g = fresh(); P(g, "oh_fill", "255"); run(g, 4, 0);
   CHECK(count_on(46) > 0, "OH %d plays when filled", count_on(46)); free(g);
 
@@ -72,6 +75,70 @@ int main(void) {
   g = fresh(); solo_bd(g, "bd_fill", "255"); P(g, "push_bd", "16"); run(g, 1, 0); double tp = nth(36, 1, 0); free(g);
   CHECK(tp > 2300 && tp < 3300, "push 16 delays ~1/2 sixteenth = ~2756 samples (got %.0f)", tp);
 
+  { /* KEY FOLLOW: a voice plays only while its key is held; mono moves all notes together, poly takes the chord's keys in order */
+    uint8_t o[16][3]; int l[16];
+#define KEY(g, n, d) do { uint8_t km[3] = {(d) ? 0x90 : 0x80, (n), 100}; process_midi(g, km, 3, o, l, 16); } while (0)
+#define SB(g, m) do { P(g, m, "ON"); P(g, "bd_fill", "255"); P(g, "sd_fill", "255"); P(g, "solo_bd", "SOLO"); P(g, "solo_sd", "SOLO"); } while (0)
+    g = fresh(); P(g, "kf_mono", "ON"); P(g, "bd_fill", "255"); P(g, "solo_bd", "SOLO"); run(g, 1, 0);
+    CHECK(count_on(36) == 0 && count_on(41) == 0, "mono: no key held, silent"); free(g);
+    g = fresh(); P(g, "kf_mono", "ON"); P(g, "bd_fill", "255"); P(g, "solo_bd", "SOLO"); KEY(g, 36, 1); run(g, 1, 0);
+    CHECK(count_on(36) > 0 && count_on(41) == 0, "mono: the BD note plays the kit as set"); free(g);
+    g = fresh(); P(g, "kf_mono", "ON"); P(g, "bd_fill", "255"); P(g, "solo_bd", "SOLO"); KEY(g, 41, 1); run(g, 1, 0);
+    CHECK(count_on(41) > 0 && count_on(36) == 0, "mono: a key 5 above the BD note moves BD to 41"); free(g);
+    g = fresh(); P(g, "kf_mono", "ON"); P(g, "bd_fill", "255"); P(g, "solo_bd", "SOLO"); KEY(g, 41, 1); KEY(g, 41, 0); run(g, 1, 0);
+    CHECK(count_on(36) == 0, "mono: released, silent"); free(g);
+    g = fresh(); P(g, "kf_mono", "ON"); P(g, "bd_fill", "255"); P(g, "solo_bd", "SOLO"); KEY(g, 41, 1); KEY(g, 50, 1); KEY(g, 50, 0); run(g, 1, 0);
+    CHECK(count_on(41) > 0, "mono: letting go of the newest falls back to the key still held"); free(g);
+    g = fresh(); P(g, "kf_mono", "ON"); P(g, "bd_fill", "255"); P(g, "solo_bd", "SOLO"); KEY(g, 41, 1); KEY(g, 41, 0); KEY(g, 38, 1); run(g, 1, 0);
+    CHECK(count_on(38) > 0 && count_on(36) == 0, "mono: every key is read fresh, no home (38 = BD note + 2)"); free(g);
+    g = fresh(); P(g, "kf_poly", "ON"); P(g, "bd_fill", "255"); P(g, "solo_bd", "SOLO"); KEY(g, 60, 1); KEY(g, 48, 1); run(g, 1, 0);
+    CHECK(count_on(60) > 0 && count_on(48) == 0, "poly: as played, the first key takes BD"); free(g);
+    g = fresh(); P(g, "kf_poly", "ON"); P(g, "kf_hold", "ON"); P(g, "bd_fill", "255"); P(g, "solo_bd", "SOLO"); KEY(g, 41, 1); KEY(g, 41, 0); run(g, 1, 0);
+    CHECK(count_on(41) > 0, "hold: the key keeps sounding after release"); free(g);
+    g = fresh(); P(g, "kf_poly", "ON"); P(g, "kf_hold", "ON"); P(g, "bd_fill", "255"); P(g, "solo_bd", "SOLO"); KEY(g, 41, 1); KEY(g, 41, 0); KEY(g, 50, 1); KEY(g, 50, 0); run(g, 1, 0);
+    CHECK(count_on(50) > 0 && count_on(41) == 0, "hold: a new gesture replaces the held key"); free(g);
+    g = fresh(); P(g, "kf_poly", "ON"); P(g, "kf_hold", "ON"); P(g, "bd_fill", "255"); P(g, "solo_bd", "SOLO"); KEY(g, 41, 1); KEY(g, 41, 0); P(g, "kf_hold", "OFF"); run(g, 1, 0);
+    CHECK(count_on(41) == 0, "hold off: latched keys let go"); free(g);
+    g = fresh(); P(g, "kf_poly", "ON"); P(g, "kf_hold", "ON"); P(g, "bd_fill", "255"); P(g, "solo_bd", "SOLO"); KEY(g, 41, 1); P(g, "kf_hold", "OFF"); run(g, 1, 0);
+    CHECK(count_on(41) > 0, "hold off: a key still down keeps sounding"); free(g);
+    g = fresh(); P(g, "bd_fill", "255"); P(g, "solo_bd", "SOLO"); KEY(g, 41, 1); run(g, 1, 0);
+    CHECK(count_on(36) > 0 && count_on(41) == 0, "classic: played keys change nothing"); free(g);
+    { char b[16], c[16], d[16];   /* the IN / OUT windows */
+      g = fresh(); get_param(g, "nm_in_bd", b, 16); get_param(g, "nm_out_bd", c, 16); get_param(g, "dig_nm_out_bd_1", d, 16);
+      CHECK(atoi(b) == 128 && atoi(c) == 128 && atoi(d) == 10, "key follow off: both windows blank (%s %s %s)", b, c, d);
+      P(g, "kf_mono", "ON"); KEY(g, 60, 1); KEY(g, 62, 1); run(g, 1, 0);
+      get_param(g, "nm_in_bd", b, 16); get_param(g, "nm_out_sd", c, 16); get_param(g, "nm_in_sd", d, 16); CHECK(atoi(b) == 62 && atoi(c) == 64 && atoi(d) == 128, "mono: IN shows the key held (62) on BD only (SD IN blank), OUT = SD 38 + (62 - BD 36) (%s %s %s)", b, c, d);
+      g = fresh(); P(g, "kf_mono", "ON"); KEY(g, 60, 1); run(g, 1, 0);   /* the host writing back the value a button already has (an echo) must not drop the held key */
+      P(g, "kf_mono", "ON"); P(g, "kf_poly", "OFF"); P(g, "kf_off", "OFF"); run(g, 1, 0); get_param(g, "nm_out_sd", c, 16);
+      CHECK(atoi(c) != 128, "mono: an echoed button write keeps the held key's OUT (%s)", c); free(g);
+      KEY(g, 62, 0); KEY(g, 60, 0); run(g, 1, 0); get_param(g, "nm_out_sd", c, 16); CHECK(atoi(c) == 128, "mono: nothing held, OUT is blank (%s)", c); free(g);
+      g = fresh(); P(g, "kf_poly", "ON"); KEY(g, 50, 1); KEY(g, 55, 1); run(g, 1, 0);
+      get_param(g, "nm_in_bd", b, 16); get_param(g, "nm_out_sd", c, 16); get_param(g, "nm_out_hh", d, 16);
+      CHECK(atoi(b) == 50 && atoi(c) == 55 && atoi(d) == 128, "poly: BD follows 50, SD sends 55, HH has no key (%s %s %s)", b, c, d); free(g); }
+    g = fresh(); P(g, "kf_mono", "ON"); P(g, "kf_poly", "ON"); { char b[16], c[16]; get_param(g, "kf_mono", b, 16); get_param(g, "kf_poly", c, 16); CHECK(!strcasecmp(b, "OFF") && !strcasecmp(c, "ON"), "POLY button replaces MONO (%s %s)", b, c); }
+    g = fresh(); { char b[16]; get_param(g, "kf_mono", b, 16); int a = !strcasecmp(b, "OFF"); get_param(g, "kf_poly", b, 16); CHECK(a && !strcasecmp(b, "OFF"), "new instances start with KEY FOLLOW off"); } free(g);
+    g = fresh(); P(g, "kf_poly", "ON"); P(g, "bd_fill", "255"); P(g, "solo_bd", "SOLO"); KEY(g, 41, 1); KEY(g, 50, 1); run(g, 1, 0);
+    CHECK(count_on(41) > 0 && count_on(36) == 0, "poly arp: the first key takes BD"); free(g);
+    g = fresh(); P(g, "kf_poly", "ON"); P(g, "sd_fill", "255"); P(g, "solo_sd", "SOLO"); KEY(g, 41, 1); KEY(g, 50, 1); run(g, 1, 0);
+    CHECK(count_on(50) > 0 && count_on(38) == 0, "poly arp: the second key takes SD"); free(g);
+    g = fresh(); P(g, "kf_poly", "ON"); P(g, "bd_fill", "255"); P(g, "solo_bd", "SOLO"); KEY(g, 41, 1); KEY(g, 50, 1); KEY(g, 41, 0); run(g, 1, 0);
+    CHECK(count_on(41) == 0 && count_on(36) == 0, "poly arp: BD is silent once its key is released"); free(g);
+    g = fresh(); P(g, "kf_poly", "ON"); P(g, "sd_fill", "255"); P(g, "solo_sd", "SOLO"); KEY(g, 41, 1); KEY(g, 50, 1); KEY(g, 41, 0); run(g, 1, 0);
+    CHECK(count_on(50) > 0, "poly arp: SD keeps playing while its own key is held"); free(g);
+    g = fresh(); P(g, "kf_poly", "ON"); P(g, "bd_fill", "255"); P(g, "solo_bd", "SOLO");
+    KEY(g, 41, 1); KEY(g, 50, 1); KEY(g, 52, 1); KEY(g, 55, 1); KEY(g, 60, 1); run(g, 1, 0);
+    CHECK(count_on(41) > 0 && count_on(60) == 0, "poly: a fifth key with four held is ignored, nothing resets"); free(g);
+    g = fresh(); P(g, "kf_poly", "ON"); P(g, "bd_fill", "255"); P(g, "solo_bd", "SOLO"); KEY(g, 41, 1); KEY(g, 50, 1); KEY(g, 52, 1); KEY(g, 55, 1); KEY(g, 41, 0); KEY(g, 60, 1); run(g, 1, 0);
+    CHECK(count_on(60) > 0 && count_on(41) == 0, "poly: letting go of the first key frees BD, the next key takes BD"); free(g);
+    g = fresh(); P(g, "kf_poly", "ON"); P(g, "sd_fill", "255"); P(g, "solo_sd", "SOLO"); KEY(g, 41, 1); KEY(g, 50, 1); KEY(g, 52, 1); KEY(g, 55, 1); KEY(g, 41, 0); KEY(g, 60, 1); run(g, 1, 0);
+    CHECK(count_on(50) > 0 && count_on(60) == 0, "poly: the other keys keep their voices when one is replaced (SD still 50)"); free(g);
+    g = fresh(); P(g, "kf_poly", "ON"); P(g, "oh_fill", "255"); P(g, "solo_oh", "SOLO"); KEY(g, 41, 1); KEY(g, 50, 1); KEY(g, 52, 1); KEY(g, 55, 1); KEY(g, 55, 0); KEY(g, 62, 1); run(g, 1, 0);
+    CHECK(count_on(62) > 0 && count_on(55) == 0, "poly: letting go of the fourth key frees OH, the next key takes OH"); free(g);
+    g = fresh(); P(g, "kf_poly", "ON"); P(g, "bd_fill", "255"); P(g, "solo_bd", "SOLO"); KEY(g, 41, 1); KEY(g, 41, 0); KEY(g, 50, 1); run(g, 1, 0);
+    CHECK(count_on(50) > 0 && count_on(41) == 0, "poly arp: a key pressed with none held starts a new set"); free(g);
+    g = fresh(); P(g, "kf_poly", "ON"); P(g, "bd_fill", "255"); P(g, "solo_bd", "SOLO"); run(g, 1, 0);
+    CHECK(count_on(36) == 0, "poly arp: no keys, silent"); free(g);
+  }
   g = fresh(); solo_bd(g, "bd_fill", "32"); P(g, "gate_bd", "12"); run(g, 1, 0);
   double on0 = nth(36, 1, 0), off0 = nth(36, 0, 0);
   CHECK(off0 - on0 > 10000 && off0 - on0 < 12500, "gate 12 ticks ~ 11025 samples (on %.0f off %.0f)", on0, off0); free(g);
